@@ -1430,6 +1430,13 @@ const MISSION_PLAN = [
    scene:(d,p)=>scoutScene(d,p), push:()=>sceneX(48)},
   {from:'2027-01-11', to:'2027-01-17', title:'12/17 檢核考：搶救快烤焦的串燒番茄', goal:167, story:'檢核考要來了，烤肉架上的串燒番茄卻被忘在火上，屁股已經開始冒煙！一串、兩串、三串、四串……再不救就要變成「番茄炭」了。每讀完一顆番茄，番茄兵就衝上去搧風、翻面，把串燒一串一串搶下來丟進冰鎮區。讀滿 167 顆，全部救回來，檢核考也不會烤焦！', win:'最後一串也救下來了！冰鎮區裡的串燒番茄一邊泡冰水一邊說：「好險，只有屁股有一點點烤痕，看起來更帥了！」火關掉了，大家一起喊：「檢核考也不會烤焦！」',
    scene:(d,p)=>bbqScene(d,p), push:()=>sceneX(150)},
+  // 聖誕跨年三部曲
+  {from:'2027-01-18', to:'2027-01-24', title:'誰偷穿走聖誕老公公的襪子？', goal:67, story:'聖誕老公公一早起床，掛在壁爐上的長襪不見了，光著腳丫冷到打噴嚏：「我的襪子呢？」地上有一排奇怪的腳印，一路通到聖誕樹後面……每讀完一顆番茄，番茄兵就跟著往前查一個腳印。讀滿 67 顆，抓到偷穿襪子的小偷！', win:'抓到了！原來是麋鹿嫌腳冷，偷穿聖誕老公公的紅白條紋襪去跳舞。聖誕老公公「呵呵呵」笑著把襪子要回來，還送麋鹿四雙新襪子。',
+   scene:(d,p)=>sockScene(d,p), push:()=>sceneX(150)},
+  {from:'2027-01-25', to:'2027-01-31', title:'打造一顆「星星知我心」補回聖誕樹頂', goal:67, story:'聖誕樹最上面的星星偷偷變成流星，咻～飛走了！樹頂空空的好寂寞。番茄兵決定自己打造一顆新星星，名字叫做「星星知我心」。每讀完一顆番茄，就敲好星星的一小塊，五個角都亮起來，就能把它放回樹頂。讀滿 67 顆，聖誕樹重新發光！', win:'「星星知我心」裝上樹頂，閃到整棵樹都在發光！飛走的流星在天上眨眨眼說：「放心，我會在天上幫你們許願：考試都會的都對！」',
+   scene:(d,p)=>starScene(d,p), push:()=>sceneX(252)},
+  {from:'2027-02-01', to:'2027-02-07', title:'跨年：年獸在玩跨欄', goal:67, story:'年獸聽說人類在「跨年」，以為是要「跨欄」，興沖沖地跑到操場，要一口氣跨過 12/29、12/30、12/31 三個欄架衝向 2027 終點線！每讀完一顆番茄，番茄兵就幫年獸倒數一秒、加一點油。讀滿 67 顆，年獸衝過終點，一起放煙火迎接新年！', win:'年獸衝過 2027 終點線，煙火砰砰砰炸開！年獸開心得忘了自己怕鞭炮，抱著番茄兵大喊：「新年快樂！原來跨年不是跨欄，可是好好玩！」',
+   scene:(d,p)=>nianScene(d,p), push:()=>sceneX(16)},
 ];
 function missionGoal(m, hp){ return m.goal ? (hp===67 ? m.goal : Math.max(hp, Math.round(hp*m.goal/67))) : hp; }
 // 任務一個接一個：達成了就馬上換下一個（當天多種的番茄會帶到下一個任務）；
@@ -1973,6 +1980,112 @@ function bbqScene(done=false, p=0){
   return sceneWrap('linear-gradient(#ffd9a8,#ffefd6 62%,#c9b48a 62%,#b39a6e)',
     `${sign}${smoke}${grill}${grillSk}${bucket}${safe}
      ${sceneBubble(96, 6, 120, say, done?'#2f7a2a':'#c4161c')}${done?sceneStars:''}`);
+}
+
+// ---------- 12. 誰偷穿走聖誕老公公的襪子：番茄兵跟著腳印找出小偷 ----------
+function xmasTree(x, y, s=1, top=''){
+  const k=INK;
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <rect x="-7" y="-14" width="14" height="14" fill="#8b5a2b" stroke="${k}" stroke-width="2.5"/>
+    <path d="M0-100l-26 34h12l-22 28h14l-26 26h96l-26-26h14l-22-28h12z" fill="#2f9e44" stroke="${k}" stroke-width="3" stroke-linejoin="round"/>
+    ${[[-12,-60,'#e8283c'],[10,-46,'#ffd23f'],[-18,-30,'#3a6fd8'],[16,-24,'#e8283c'],[0,-78,'#3a6fd8']].map(([a,b,c])=>`<circle cx="${a}" cy="${b}" r="4" fill="${c}" stroke="${k}" stroke-width="1.5"/>`).join('')}
+    ${top}</g>`;
+}
+const STAR_PATH = 'M0-14l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z';
+function santaGuy(x, y, socks=false){
+  const k=INK, sock=`<path d="M-4 0v14h10" fill="none" stroke="#e8283c" stroke-width="7" stroke-linecap="round"/><path d="M-4 3v4M-4 10h4" stroke="#fff" stroke-width="3"/>`;
+  const foot=(fx)=>`<g transform="translate(${fx} 0)">${socks?sock:`<path d="M-4 0v14h10" fill="none" stroke="#ffd9b0" stroke-width="7" stroke-linecap="round"/><path d="M-4 0v14h10" fill="none" stroke="${k}" stroke-width="1.4" opacity=".5"/><path d="M8 10l3-3M10 14l4 0" stroke="#8fd3ff" stroke-width="1.6" stroke-linecap="round"/>`}</g>`;
+  return `<g transform="translate(${x} ${y})">
+    <rect x="-28" y="-18" width="56" height="22" rx="6" fill="#8b5a2b" stroke="${k}" stroke-width="2.5"/>
+    ${foot(-10)}${foot(10)}
+    <path d="M-20-16q0-30 20-32q20 2 20 32z" fill="#e8283c" stroke="${k}" stroke-width="2.5"/><path d="M-20-24h40" stroke="#fff" stroke-width="4"/><path d="M-3-22h6" stroke="#ffd23f" stroke-width="4"/>
+    <circle cx="0" cy="-56" r="11" fill="#ffd9b0" stroke="${k}" stroke-width="2.2"/>
+    <path d="M-12-54q-2 18 12 20q14-2 12-20q-4 6-12 6t-12-6z" fill="#fff" stroke="${k}" stroke-width="2"/>
+    <path d="M-12-60q2-18 18-12l12 10-4 4-8-6q-6-2-18 4z" fill="#e8283c" stroke="${k}" stroke-width="2"/><circle cx="20" cy="-54" r="4" fill="#fff" stroke="${k}" stroke-width="1.6"/><path d="M-13-61h26" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    ${socks?`<path d="M-6-58q2-2 4 0M2-58q2-2 4 0" stroke="${k}" stroke-width="1.6" fill="none"/>`:`<circle cx="-4" cy="-57" r="1.6" fill="${k}"/><circle cx="4" cy="-57" r="1.6" fill="${k}"/>`}
+    <circle cx="0" cy="-52" r="2.4" fill="#ff8a8a"/></g>`;
+}
+function reindeerGuy(x, y, socks=true, happy=false){
+  const k=INK, leg=(lx)=>`<path d="M${lx} 0v18" stroke="#a8672f" stroke-width="5" stroke-linecap="round"/>${socks?`<path d="M${lx} 8v10" stroke="#e8283c" stroke-width="7" stroke-linecap="round"/><path d="M${lx-3} 11h6M${lx-3} 16h6" stroke="#fff" stroke-width="2"/>`:''}`;
+  return `<g transform="translate(${x} ${y})">${leg(-14)}${leg(-6)}${leg(8)}${leg(16)}
+    <ellipse cx="0" cy="-2" rx="22" ry="11" fill="#c47a3a" stroke="${k}" stroke-width="2.5"/>
+    <path d="M14-6l8-16" stroke="#c47a3a" stroke-width="9" stroke-linecap="round"/>
+    <ellipse cx="26" cy="-26" rx="9" ry="7" fill="#c47a3a" stroke="${k}" stroke-width="2.5"/><circle cx="35" cy="-25" r="3.6" fill="#ff2a2a" stroke="${k}" stroke-width="1.5"/>
+    ${happy?`<path d="M23-29q2-2 4 0" stroke="${k}" stroke-width="1.6" fill="none"/>`:`<circle cx="25" cy="-28" r="1.6" fill="${k}"/><path d="M20-22q4 2 8 0" stroke="${k}" stroke-width="1.4" fill="none"/>`}
+    <path d="M22-32l-4-12m2 5l-6-2M28-32l4-12m-2 5l6-3" stroke="#7a4a28" stroke-width="2.4" stroke-linecap="round"/></g>`;
+}
+function sockScene(done=false, p=0){
+  p=done?1:Math.max(0,Math.min(1,p||0)); const k=INK;
+  const fire = `<g><rect x="6" y="64" width="78" height="86" fill="#b5523a" stroke="${k}" stroke-width="3"/><path d="M6 76h78M6 98h78M6 120h78" stroke="#8a3a28" stroke-width="2"/><rect x="0" y="58" width="90" height="10" fill="#7a4a28" stroke="${k}" stroke-width="2.5"/>
+    <rect x="22" y="100" width="46" height="50" rx="4" fill="#2b1a10" stroke="${k}" stroke-width="2.5"/>${sceneFlame(38,148,.7)}${sceneFlame(52,148,.85)}
+    <path d="M20 68v14" stroke="${k}" stroke-width="1.5"/><path d="M14 82h12v10h-10z" fill="${done?'#e8283c':'#fff'}" stroke="${k}" stroke-width="1.6" stroke-dasharray="${done?'0':'2 2'}"/>
+    <path d="M70 68v14" stroke="${k}" stroke-width="1.5"/><path d="M64 82h12v10h-10z" fill="${done?'#e8283c':'#fff'}" stroke="${k}" stroke-width="1.6" stroke-dasharray="${done?'0':'2 2'}"/></g>`;
+  // 腳印：越讀越多，一路往聖誕樹後面去
+  const nPrint = done ? 0 : Math.max(1, Math.round(p*7));
+  const prints = [...Array(nPrint)].map((_,i)=>`<ellipse cx="${118+i*18}" cy="${166-(i%2)*6}" rx="4" ry="2.4" fill="#8b6a4a" opacity=".7"/>`).join('');
+  const peek = done ? 0 : p<.35 ? 0 : p<.7 ? 1 : 2;
+  const tree = xmasTree(270, 152, 1, `<path transform="translate(0 -102)" d="${STAR_PATH}" fill="#ffd23f" stroke="${k}" stroke-width="2"/>`);
+  // 小偷（麋鹿）從樹後面慢慢露出來；完成時把襪子還回去，自己也拿到新襪子
+  const thief = done ? reindeerGuy(196, 140, true, true)
+    : peek===1 ? `<g transform="translate(302 140)"><path d="M0 8v10" stroke="#e8283c" stroke-width="7" stroke-linecap="round"/><path d="M-3 11h6M-3 16h6" stroke="#fff" stroke-width="2"/></g>`
+    : peek===2 ? `<g>${reindeerGuy(318, 140, true, false)}</g>` : '';
+  const qm = done ? '' : `<text x="${peek===2?300:316}" y="${peek===2?88:120}" font-size="18" font-weight="900" fill="#c4161c">?</text>`;
+  const say = done ? '呵呵呵！腳不冷了！' : p<.35 ? '我的襪子呢？腳好冰！' : p<.7 ? '樹後面有紅白條紋…' : '原來是你穿走的！';
+  return sceneWrap('linear-gradient(#1e2a5a,#3a4a8a 70%,#f4f7ff 70%)',
+    `${[[110,20],[150,40],[200,14],[240,34],[320,12],[130,70]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="2" fill="#fff"><animate attributeName="cy" values="${y};${y+8};${y}" dur="${2+i*.3}s" repeatCount="indefinite"/></circle>`).join('')}
+     ${fire}${prints}${thief}${tree}${qm}${santaGuy(120, 150, done)}
+     ${sceneBubble(96, 6, 120, say, done?'#c4161c':INK)}${done?sceneStars:''}`);
+}
+
+// ---------- 13. 聖誕樹頂的星星變成流星飛走了：大家合力打造「星星知我心」補回去 ----------
+function starScene(done=false, p=0){
+  p=done?1:Math.max(0,Math.min(1,p||0)); const k=INK;
+  const parts = done ? 5 : Math.floor(p*5);
+  // 新星星：五個角一個一個填上顏色
+  const pts = [...Array(5)].map((_,i)=>{ const a=-Math.PI/2+i*2*Math.PI/5, b=a+Math.PI/5, c=a-Math.PI/5;
+    const P=(ang,r)=>`${(Math.cos(ang)*r).toFixed(1)} ${(Math.sin(ang)*r).toFixed(1)}`;
+    return `<path d="M0 0L${P(c,11)}L${P(a,28)}L${P(b,11)}z" fill="${i<parts?'#ffd23f':'#fff'}" stroke="${k}" stroke-width="2" stroke-linejoin="round" ${i<parts?'':'stroke-dasharray="3 3"'}/>`; }).join('');
+  const bigStar = (x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">${done?`<circle r="38" fill="#ffd23f" opacity=".3"><animate attributeName="r" values="32;42;32" dur="1.4s" repeatCount="indefinite"/></circle>`:''}${pts}
+    <text x="0" y="${done?4:46}" text-anchor="middle" font-size="${done?7.5:9}" font-weight="900" fill="${done?'#c4161c':k}">星星知我心</text></g>`;
+  const tree = xmasTree(110, 158, 1.15, done ? '' : `<path transform="translate(0 -104)" d="${STAR_PATH}" fill="none" stroke="${k}" stroke-width="2" stroke-dasharray="3 3"/>`);
+  const meteor = done
+    ? `<g transform="translate(300 26)"><path d="${STAR_PATH}" fill="#ffd23f" stroke="${k}" stroke-width="2" transform="scale(.7)"/><path d="M-8 0q-6-6 0-10" stroke="${k}" stroke-width="2" fill="none"/><text x="0" y="22" text-anchor="middle" font-size="8" font-weight="900" fill="#fff">掰掰～</text></g>`
+    : `<g transform="translate(${(250+p*60).toFixed(0)} ${(40-p*24).toFixed(0)})"><path d="M-6 6L-60 40" stroke="#fff6b0" stroke-width="6" stroke-linecap="round" opacity=".7"/><path d="${STAR_PATH}" fill="#ffd23f" stroke="${k}" stroke-width="2" transform="scale(.8)"/></g>`;
+  const say = done ? '星星回來了，還會發光！' : p<.35 ? '樹頂的星星飛走了！' : p<.7 ? '再敲一個角就好！' : '只差最後一角！';
+  return sceneWrap('linear-gradient(#0f1640,#2a3a7a 72%,#f4f7ff 72%)',
+    `${[[30,20],[70,50],[200,16],[240,70],[180,54],[320,80]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#fff"/>`).join('')}
+     ${meteor}${tree}${done?bigStar(110, 44, .72):bigStar(220, 92, 1)}
+     ${sceneBubble(140, 6, 110, say, done?'#c4161c':INK)}${done?sceneStars:''}`);
+}
+
+// ---------- 14. 跨年：年獸在玩跨欄（跨年＝跨欄？）衝向 2027 終點線 ----------
+function nianGuy(x, y, happy=false){
+  const k=INK;
+  return `<g transform="translate(${x} ${y})">
+    <path d="M-10 0l-6 10M10 0l8 8" stroke="${k}" stroke-width="6" stroke-linecap="round"/>
+    <path d="M-22-14q0-26 22-26q22 0 22 26q0 16-22 16q-22 0-22-16z" fill="#ff8a1f" stroke="${k}" stroke-width="2.8"/>
+    <path d="M-22-20q-8-2-10 4M22-20q8-2 10 4" stroke="${k}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M-12-38l-6-12 10 6zM12-38l6-12-10 6z" fill="#ffd23f" stroke="${k}" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="-8" cy="-24" r="5" fill="#fff" stroke="${k}" stroke-width="2"/><circle cx="8" cy="-24" r="5" fill="#fff" stroke="${k}" stroke-width="2"/><circle cx="-7" cy="-24" r="2.2" fill="${k}"/><circle cx="9" cy="-24" r="2.2" fill="${k}"/>
+    ${happy?`<path d="M-10-12q10 10 20 0z" fill="#7a1010" stroke="${k}" stroke-width="2"/>`:`<path d="M-10-12h20" stroke="${k}" stroke-width="2.2"/><path d="M-6-12l2 4 2-4M2-12l2 4 2-4" fill="#fff" stroke="${k}" stroke-width="1.4"/>`}
+    <path d="M-16-4h32" stroke="#e8283c" stroke-width="4"/><text x="0" y="-1" text-anchor="middle" font-size="5" font-weight="900" fill="#fff">年</text></g>`;
+}
+function nianScene(done=false, p=0){
+  p=done?1:Math.max(0,Math.min(1,p||0)); const k=INK;
+  const hurdles = [160,210,260];
+  const nx = done ? 300 : 116+p*170;
+  // 靠近欄架時跳起來
+  const near = hurdles.reduce((m,h)=>Math.min(m,Math.abs(nx-h)),99), jump = done ? 0 : Math.max(0, 22-near)*1.3;
+  const track = `<path d="M0 150h340v28H0z" fill="#d9603a" stroke="${k}" stroke-width="3"/><path d="M0 162h340" stroke="#fff" stroke-width="2" stroke-dasharray="10 8"/>
+    ${hurdles.map((h,i)=>`<g transform="translate(${h} 150)"><path d="M-12 0v-26M12 0v-26" stroke="${k}" stroke-width="3"/><rect x="-14" y="-30" width="28" height="7" fill="${nx>h+10?'#fff':'#e8283c'}" stroke="${k}" stroke-width="2"/><text x="0" y="-33" text-anchor="middle" font-size="7" font-weight="900" fill="#fff">${['12/29','12/30','12/31'][i]}</text></g>`).join('')}
+    <path d="M300 150V70" stroke="${k}" stroke-width="3"/><path d="M302 70h34v24h-34z" fill="#fff" stroke="${k}" stroke-width="2"/>${[0,1,2,3].map(i=>[0,1].map(j=>(i+j)%2?`<rect x="${302+i*8.5}" y="${70+j*12}" width="8.5" height="12" fill="${k}"/>`:'').join('')).join('')}
+    <rect x="270" y="52" width="66" height="16" rx="3" fill="#ffd23f" stroke="${k}" stroke-width="2"/><text x="303" y="64" text-anchor="middle" font-size="10" font-weight="900" fill="#c4161c">2027</text>`;
+  const fireworks = done ? [[60,40,'#ffd23f'],[150,30,'#ff4b3e'],[230,46,'#8fd3ff']].map(([x,y,c],i)=>`<g transform="translate(${x} ${y})">${[...Array(10)].map((_,j)=>{const a=j*Math.PI/5;return `<path d="M${(Math.cos(a)*6).toFixed(1)} ${(Math.sin(a)*6).toFixed(1)}L${(Math.cos(a)*18).toFixed(1)} ${(Math.sin(a)*18).toFixed(1)}" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;}).join('')}<animateTransform attributeName="transform" type="scale" values=".6;1.1;.6" dur="${1.2+i*.3}s" repeatCount="indefinite" additive="sum"/></g>`).join('') : '';
+  const count = done ? '' : `<text x="24" y="40" font-size="26" font-weight="900" fill="#ffd23f" stroke="${k}" stroke-width="1.5">${Math.max(1,10-Math.floor(p*10))}</text>`;
+  const say = done ? '2027 新年快樂！' : p<.35 ? '跨年就是要跨欄吧？' : p<.7 ? '嘿咻！這欄跨過去！' : '最後一欄！衝線！';
+  return sceneWrap('linear-gradient(#141b3a,#3a2a6a 80%,#d9603a 80%)',
+    `${fireworks}${count}${track}${nianGuy(nx, 146-jump, done)}
+     ${sceneBubble(Math.max(60, Math.min(200, nx-40)), 6, 110, say, done?'#c4161c':INK)}${done?sceneStars:''}`);
 }
 
 // ---------- 計時中：土裡慢慢長出來 ----------
