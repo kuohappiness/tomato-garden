@@ -1428,6 +1428,8 @@ const MISSION_PLAN = [
    scene:(d,p)=>jensenScene(d,p), push:()=>sceneX(214)},
   {from:'2027-01-04', to:'2027-01-10', title:'12/12 童軍成團典禮：大白鵝也要入團', goal:67, story:'12/12 番茄童軍團成團典禮！照規矩要升團旗、繫領巾、打平結、行三指禮，可是今年的儀式有點怪：團寵大白鵝堅持也要入團，領巾要繫在牠的長脖子上，最後全團還要對著營火行三指禮。每讀完一顆番茄，團旗就升高一點、營火就旺一點。讀滿 67 顆，正式成團！',  win:'團旗升到最高，大白鵝繫好領巾、打好平結，舉起翅膀行三指禮：「嘎！日行一善！」營火居然也比出三根火苗回禮，全團大喊：「番茄番茄，越讀越大！」正式成團！',
    scene:(d,p)=>scoutScene(d,p), push:()=>sceneX(48)},
+  {from:'2027-01-11', to:'2027-01-17', title:'12/17 檢核考：搶救快烤焦的串燒番茄', goal:167, story:'檢核考要來了，烤肉架上的串燒番茄卻被忘在火上，屁股已經開始冒煙！一串、兩串、三串、四串……再不救就要變成「番茄炭」了。每讀完一顆番茄，番茄兵就衝上去搧風、翻面，把串燒一串一串搶下來丟進冰鎮區。讀滿 167 顆，全部救回來，檢核考也不會烤焦！', win:'最後一串也救下來了！冰鎮區裡的串燒番茄一邊泡冰水一邊說：「好險，只有屁股有一點點烤痕，看起來更帥了！」火關掉了，大家一起喊：「檢核考也不會烤焦！」',
+   scene:(d,p)=>bbqScene(d,p), push:()=>sceneX(150)},
 ];
 function missionGoal(m, hp){ return m.goal ? (hp===67 ? m.goal : Math.max(hp, Math.round(hp*m.goal/67))) : hp; }
 // 任務一個接一個：達成了就馬上換下一個（當天多種的番茄會帶到下一個任務）；
@@ -1937,6 +1939,40 @@ function scoutScene(done=false, p=0){
   return sceneWrap('linear-gradient(#ffcf8a,#ffe9c2 60%,#7cc860 60%,#5aa845)',
     `${pole}${tent}${list}${fire}${gooseGuy(226, 140, st)}
      ${sceneBubble(96, 6, 110, say, done?'#2f7a2a':INK)}${done?sceneStars:''}`);
+}
+
+// ---------- 11. 12/17 檢核考前：烤肉架上快烤焦的串燒番茄，大家合力救下來 ----------
+function skewer(x, y, char=0, happy=false){
+  const k=INK, red=mixColor('#ff4b3e','#5a1a10',char);
+  const one = cx=>`<g><circle cx="${cx}" cy="0" r="9" fill="${red}" stroke="${k}" stroke-width="2"/>
+    ${char>.3?`<path d="M${cx-6} 4q3-3 6 0t6 0" stroke="#1d1d1d" stroke-width="2.4" fill="none" stroke-linecap="round"/>`:''}
+    ${happy?`<path d="M${cx-4}-2q1.5-2 3 0M${cx+1}-2q1.5-2 3 0" stroke="${k}" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M${cx-3} 2q3 3 6 0" stroke="${k}" stroke-width="1.5" fill="none" stroke-linecap="round"/>`
+           :`<circle cx="${cx-3}" cy="-2" r="1.4" fill="#fff"/><circle cx="${cx+3}" cy="-2" r="1.4" fill="#fff"/><ellipse cx="${cx}" cy="3" rx="1.8" ry="2.2" fill="#fff"/><path d="M${cx+8}-8q2 4 0 5q-2-1 0-5z" fill="#8fd3ff" stroke="${k}" stroke-width="1"/>`}
+    <path d="M${cx}-9l-3-3M${cx}-9l3-3" stroke="#2fbf5b" stroke-width="2" stroke-linecap="round"/></g>`;
+  return `<g transform="translate(${x} ${y})"><path d="M-30 0h62" stroke="#c9944a" stroke-width="3" stroke-linecap="round"/>${one(-18)}${one(0)}${one(18)}</g>`;
+}
+const BBQ_N = 4;
+function bbqScene(done=false, p=0){
+  p=done?1:Math.max(0,Math.min(1,p||0)); const k=INK;
+  const saved = done ? BBQ_N : Math.min(BBQ_N-1, Math.floor(p*BBQ_N));
+  const heat = done ? 0 : 1-p*.6;
+  const grill = `<path d="M40 112h170l-14 30H54z" fill="#3a3a3a" stroke="${k}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M70 142l-10 24M180 142l10 24" stroke="${k}" stroke-width="4" stroke-linecap="round"/>
+    ${done?`<path d="M60 112h130" stroke="#6b6b6b" stroke-width="6"/>`:`<path d="M60 112q20-10 40 0t40 0t40 0" fill="#ff7a1a" opacity=".55"/>${sceneFlame(84,114,.5+heat*.6)}${sceneFlame(124,114,.6+heat*.7)}${sceneFlame(164,114,.5+heat*.6)}`}
+    <path d="M38 104h174" stroke="#9aa7b0" stroke-width="3"/><path d="M38 98h174" stroke="#9aa7b0" stroke-width="2"/>`;
+  const smoke = done ? '' : [0,1,2].map(i=>`<path d="M${90+i*36} 72q-8-10 0-18t0-18" stroke="#8a8a8a" stroke-width="${6-i}" fill="none" stroke-linecap="round" opacity="${(.3+heat*.5).toFixed(2)}"><animate attributeName="opacity" values="${(.3+heat*.5).toFixed(2)};.1;${(.3+heat*.5).toFixed(2)}" dur="${1.4+i*.3}s" repeatCount="indefinite"/></path>`).join('');
+  // 還在烤架上的串燒：越後面的越焦
+  const grillSk = [...Array(BBQ_N-saved)].map((_,i)=>{ const x=72+(i+saved)*36; return `<g transform="rotate(-78 ${x} 76)">${skewer(x, 76, Math.min(.65,.2+heat*.35+i*.04), false)}</g>`; }).join('');
+  // 救下來的串燒：泡在冰桶裡，又紅又開心
+  const bucket = `<g transform="translate(276 124)"><path d="M-34-22h68l-6 44h-56z" fill="#bfe9ff" stroke="${k}" stroke-width="3" stroke-linejoin="round"/><path d="M-30-12h60" stroke="#fff" stroke-width="3"/>
+    <text x="0" y="12" text-anchor="middle" font-size="9" font-weight="900" fill="#1d4fd8">冰鎮區</text></g>`;
+  const safe = [...Array(saved)].map((_,i)=>{ const x=249+i*18; return `<g transform="rotate(${-84+i*4} ${x} 76)">${skewer(x, 76, 0, true)}</g>`; }).join('');
+  const sign = `<g transform="translate(6 8)"><rect x="0" y="0" width="80" height="36" rx="4" fill="#fffdf4" stroke="${k}" stroke-width="2.2"/>
+    <text x="40" y="15" text-anchor="middle" font-size="9" font-weight="900" fill="#c4161c">12/17</text><text x="40" y="29" text-anchor="middle" font-size="10" font-weight="900" fill="${k}">檢核考</text></g>`;
+  const say = done ? '檢核考也不會烤焦！' : p<.35 ? '救命！屁股要焦了！' : p<.7 ? '快！翻面翻面！' : '最後一串撐住啊！';
+  return sceneWrap('linear-gradient(#ffd9a8,#ffefd6 62%,#c9b48a 62%,#b39a6e)',
+    `${sign}${smoke}${grill}${grillSk}${bucket}${safe}
+     ${sceneBubble(96, 6, 120, say, done?'#2f7a2a':'#c4161c')}${done?sceneStars:''}`);
 }
 
 // ---------- 計時中：土裡慢慢長出來 ----------
