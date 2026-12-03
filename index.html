@@ -1417,9 +1417,16 @@ function bobaSVG(done=false){
 const MISSION_PLAN = [
   {from:'2026-11-27', to:'2026-12-06', title:'熬一鍋子路腿骨蘿蔔排骨湯', goal:167, story:'子路牛排吃完了，只剩一根腿骨，上面居然還戴著子路的帽子（君子死，冠不免！）。國文課剛讀完杏林子〈煮蘿蔔湯〉，大家決定學她慢慢熬：每讀完一顆番茄，番茄兵就推一根白蘿蔔跳進鍋裡，湯就更甜一點。讀滿 167 顆，就能喝到「子路腿骨蘿蔔排骨湯」！', win:'咕嘟咕嘟～湯熬好了，清甜到骨頭都在笑！腿骨上的帽子還是端端正正，子路說：「喝湯也要正衣冠！」',
    scene:(d,p)=>soupScene(d,p), push:()=>sceneX(250)},
-  {from:'2026-12-07', to:'2026-12-13', title:'救活快乾掉的噴血心臟', goal:167, story:'生物課的超級心臟罷工了，乾巴巴的快要變成「心臟乾」！每讀完一顆番茄，就幫它擠進一點血：右心室把藍藍的缺氧血噴去肺（肺循環），左心室把紅紅的含氧血噴到全身（體循環）。讀不滿 167 顆，心臟就乾掉啦！', win:'噗通！噗通！心臟復活了！血從主動脈噴出去繞全身一圈，再經過肺換成新鮮的氧氣，噴得比夜市的噴水池還壯觀！',
+  // 二段考完、讀書時間變少：接下來三個任務各 67 顆就換下一個
+  {from:'2026-12-07', to:'2026-12-09', title:'二段結束：把段考冠軍抬上寶座', goal:67, story:'第二次段考結束，幾家歡樂幾家愁！冠軍一屁股坐上「段考寶座」，還一直喊「請上貢！」其他番茄兵（包括考爆的那幾顆）只好扛東西來擁戴冠軍：珍奶、獎盃、雞腿、整理好的筆記……每讀完一顆番茄，就多一份貢品上台。讀滿 67 顆，全隊把寶座抬起來，幫冠軍戴上皇冠！', win:'寶座抬起來啦！冠軍戴上皇冠，揮手說：「謝謝大家的珍奶！這個寶座下次段考輪你坐！」舉著「幾家愁」牌子的番茄兵馬上把牌子翻面：「下次換我！」',
+   scene:(d,p)=>champScene(d,p), push:()=>sceneX(10)},
+  {from:'2026-12-10', to:'2026-12-11', title:'幫黃仁勳穿回皮衣、重回 NVIDIA 舞台', goal:67, story:'輝達（NVIDIA）的黃仁勳回台灣逛夜市，大雞排吃得太開心，招牌黑皮衣竟然不見了！沒穿皮衣，他說什麼都不肯上台發表新晶片。番茄兵撿到了皮衣，可是 AI 導航的 GPU 晶片沒電，要先充滿「讀書算力」才能帶路。每讀完一顆番茄就充一格電，讀滿 67 顆，送黃仁勳重回 NVIDIA 舞台！', win:'黃仁勳穿上皮衣走上舞台，高舉剛發表的「番茄晶片」大喊：「The more you study, the more you save！讀越多，省越多考前熬夜的時間！」台下的尖叫聲比夜市還熱鬧。',
+   scene:(d,p)=>jensenScene(d,p), push:()=>sceneX(214)},
+  {from:'2026-12-12', to:'2026-12-13', title:'12/12 童軍成團典禮：大白鵝也要入團', goal:67, story:'12/12 番茄童軍團成團典禮！照規矩要升團旗、繫領巾、打平結、行三指禮，可是今年的儀式有點怪：團寵大白鵝堅持也要入團，領巾要繫在牠的長脖子上，最後全團還要對著營火行三指禮。每讀完一顆番茄，團旗就升高一點、營火就旺一點。讀滿 67 顆，正式成團！',  win:'團旗升到最高，大白鵝繫好領巾、打好平結，舉起翅膀行三指禮：「嘎！日行一善！」營火居然也比出三根火苗回禮，全團大喊：「番茄番茄，越讀越大！」正式成團！',
+   scene:(d,p)=>scoutScene(d,p), push:()=>sceneX(48)},
+  {from:'2026-12-14', to:'2026-12-20', title:'救活快乾掉的噴血心臟', goal:167, story:'生物課的超級心臟罷工了，乾巴巴的快要變成「心臟乾」！每讀完一顆番茄，就幫它擠進一點血：右心室把藍藍的缺氧血噴去肺（肺循環），左心室把紅紅的含氧血噴到全身（體循環）。讀不滿 167 顆，心臟就乾掉啦！', win:'噗通！噗通！心臟復活了！血從主動脈噴出去繞全身一圈，再經過肺換成新鮮的氧氣，噴得比夜市的噴水池還壯觀！',
    scene:(d,p)=>heartScene(d,p), push:()=>sceneX(126)},
-  {from:'2026-12-14', to:'2026-12-20', title:'大航海時代：把迷路的荷蘭船拖進大員', goal:167, story:'大航海時代，荷蘭船長把望遠鏡拿反了，一直以為台灣只有一顆小番茄那麼大，船怎麼開都靠不了岸。番茄兵划著竹筏，要把大船一路拖進大員港。岸上的西拉雅族小勇士和梅花鹿已經等很久了，準備教船長：這座島可是又大又美！', win:'靠岸啦！瞭望台上的水手大喊「Ilha Formosa（美麗之島）！」喊到破音。西拉雅族小勇士教船長用羅馬字寫西拉雅語，這就是後來的「新港文書」；船長還被梅花鹿追著跑了三圈。',
+  {from:'2026-12-21', to:'2026-12-27', title:'大航海時代：把迷路的荷蘭船拖進大員', goal:167, story:'大航海時代，荷蘭船長把望遠鏡拿反了，一直以為台灣只有一顆小番茄那麼大，船怎麼開都靠不了岸。番茄兵划著竹筏，要把大船一路拖進大員港。岸上的西拉雅族小勇士和梅花鹿已經等很久了，準備教船長：這座島可是又大又美！', win:'靠岸啦！瞭望台上的水手大喊「Ilha Formosa（美麗之島）！」喊到破音。西拉雅族小勇士教船長用羅馬字寫西拉雅語，這就是後來的「新港文書」；船長還被梅花鹿追著跑了三圈。',
    scene:(d,p)=>formosaScene(d,p), push:p=>sceneX(shipX(p)-86)},
 ];
 function missionGoal(m, hp){ return m.goal ? (hp===67 ? m.goal : Math.max(hp, Math.round(hp*m.goal/67))) : hp; }
@@ -1774,6 +1781,162 @@ function formosaScene(done=false, p=0){
   return sceneWrap('linear-gradient(#ffe2a8 0%,#bfe9ff 42%,#5cbde4 62%,#2a86b6 100%)',
     `<circle cx="300" cy="22" r="12" fill="#ffd23f" stroke="${k}" stroke-width="2.5"/>${island}${deer}${kid}${ship}${water}${raft}
      ${sceneBubble(Math.min(206, sx+10), 2, 130, say, done?'#1d4fd8':INK)}${done?sceneStars:''}`);
+}
+
+// ---------- 8. 二段結束：把段考冠軍抬上寶座（每讀一顆，就有人扛貢品上台） ----------
+function tomatoFace(x, y, r, mood='happy', extra=''){
+  const k=INK, e=r*.36, ey=y-r*.12;
+  const eyes = mood==='sad'
+    ? `<path d="M${x-e-3} ${ey-2}l5 2M${x+e+3} ${ey-2}l-5 2" stroke="${k}" stroke-width="1.8" stroke-linecap="round"/><circle cx="${x-e}" cy="${ey+2}" r="1.8" fill="${k}"/><circle cx="${x+e}" cy="${ey+2}" r="1.8" fill="${k}"/><path d="M${x-e} ${ey+5}q-2 5 0 7q2-2 0-7z" fill="#8fd3ff" stroke="${k}" stroke-width="1"/>`
+    : mood==='proud'
+    ? `<path d="M${x-e-3} ${ey}q3-3 6 0M${x+e-3} ${ey}q3-3 6 0" stroke="${k}" stroke-width="2" fill="none" stroke-linecap="round"/>`
+    : `<circle cx="${x-e}" cy="${ey}" r="2" fill="${k}"/><circle cx="${x+e}" cy="${ey}" r="2" fill="${k}"/>`;
+  const mouth = mood==='sad' ? `<path d="M${x-4} ${y+r*.45}q4-4 8 0" stroke="${k}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`
+    : `<path d="M${x-5} ${y+r*.3}q5 6 10 0z" fill="#7a1010" stroke="${k}" stroke-width="1.6" stroke-linejoin="round"/>`;
+  return `<g><circle cx="${x}" cy="${y}" r="${r}" fill="#ff4b3e" stroke="${k}" stroke-width="2.5"/>
+    <path d="M${x} ${y-r+2}l-7-3 4 5-6 3 7-1 2 4 1-5 7 1-5-4 4-5z" fill="#2fbf5b" stroke="${k}" stroke-width="1.6" stroke-linejoin="round"/>
+    <ellipse cx="${x-r*.45}" cy="${y-r*.4}" rx="${r*.2}" ry="${r*.12}" fill="#fff" opacity=".55" transform="rotate(-30 ${x-r*.45} ${y-r*.4})"/>${eyes}${mouth}${extra}</g>`;
+}
+const CHAMP_GIFTS = [
+  // 貢品依序上台：[x, y, 畫法]
+  [218,140,k=>`<rect x="-9" y="-22" width="18" height="24" rx="3" fill="#f3e3c8" stroke="${k}" stroke-width="2"/><path d="M-9-14h18" stroke="${k}" stroke-width="1.4"/><circle cx="-3" cy="-2" r="2.2" fill="#3a2010"/><circle cx="3" cy="-4" r="2.2" fill="#3a2010"/><circle cx="1" cy="0" r="2.2" fill="#3a2010"/><path d="M3-22l4-10" stroke="#e8463a" stroke-width="3" stroke-linecap="round"/><text x="0" y="10" text-anchor="middle" font-size="6" font-weight="900" fill="${k}">珍奶</text>`],
+  [242,140,k=>`<path d="M-12-4h24l-3 6h-18z" fill="#ffd23f" stroke="${k}" stroke-width="2"/><path d="M-9-4q-2-14 9-16q11 2 9 16" fill="#ffd23f" stroke="${k}" stroke-width="2"/><path d="M-9-14q-7 0-6 5t6 3M9-14q7 0 6 5t-6 3" fill="none" stroke="${k}" stroke-width="2"/><text x="0" y="-8" text-anchor="middle" font-size="7" font-weight="900" fill="${k}">1</text><text x="0" y="10" text-anchor="middle" font-size="6" font-weight="900" fill="${k}">獎盃</text>`],
+  [266,140,k=>`<path d="M-8-6q-6-10 2-14q8-1 9 6q6-2 7 4q0 6-8 6z" fill="#d98a2b" stroke="${k}" stroke-width="2" stroke-linejoin="round"/><path d="M4 0l6 6" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M4 0l6 6" stroke="${k}" stroke-width="1" stroke-linecap="round" fill="none"/><text x="0" y="10" text-anchor="middle" font-size="6" font-weight="900" fill="${k}">雞腿</text>`],
+  [292,140,k=>`<rect x="-12" y="-18" width="24" height="18" rx="2" fill="#fff" stroke="${k}" stroke-width="2"/><path d="M-8-12h16M-8-8h12M-8-4h14" stroke="#9aa7b0" stroke-width="1.6"/><text x="0" y="10" text-anchor="middle" font-size="6" font-weight="900" fill="${k}">筆記</text>`],
+];
+function champScene(done=false, p=0){
+  p=done?1:Math.max(0,Math.min(1,p||0)); const k=INK;
+  const nGift = done ? CHAMP_GIFTS.length : Math.min(CHAMP_GIFTS.length, Math.floor(p*(CHAMP_GIFTS.length+1)));
+  const lift = done ? 16 : 0;   // 完成：寶座被抬高
+  const curtain = `<path d="M0 0h340v14q-28 10-56 0t-57 0t-57 0t-56 0t-57 0t-57 0z" fill="#c4161c" stroke="${k}" stroke-width="2.5"/>
+    <path d="M0 0v120q16-40 38-60q-10-30-8-60z" fill="#e8283c" stroke="${k}" stroke-width="2.5"/><path d="M340 0v120q-16-40-38-60q10-30 8-60z" fill="#e8283c" stroke="${k}" stroke-width="2.5"/>`;
+  const stage = `<path d="M0 148h340v30H0z" fill="#b5793f" stroke="${k}" stroke-width="3"/><path d="M0 160h340M60 148v30M150 148v30M240 148v30" stroke="#8b5a2b" stroke-width="2"/>
+    <path d="M150 148h40l14 30h-68z" fill="#e8283c" stroke="${k}" stroke-width="2.5"/>`;
+  // 寶座：金色椅背＋紅坐墊；完成時下面多了抬轎的兩根竿子
+  const throne = `<g transform="translate(0 ${-lift})">
+    ${done?`<path d="M120 141h100" stroke="#8b5a2b" stroke-width="6" stroke-linecap="round"/>${tomatoFace(150,152,10,'happy')}${tomatoFace(190,152,10,'happy')}`:''}
+    <path d="M140 140v-62q0-22 30-26q30 4 30 26v62z" fill="#ffd23f" stroke="${k}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M152 72q0-10 18-12q18 2 18 12v38h-36z" fill="#e8283c" stroke="${k}" stroke-width="2.2"/>
+    <circle cx="170" cy="52" r="5" fill="#2fbf5b" stroke="${k}" stroke-width="2"/>
+    <rect x="134" y="110" width="72" height="14" rx="4" fill="#e8283c" stroke="${k}" stroke-width="2.5"/>
+    <rect x="136" y="124" width="68" height="16" rx="2" fill="#ffd23f" stroke="${k}" stroke-width="2.5"/><text x="170" y="136" text-anchor="middle" font-size="9" font-weight="900" fill="#c4161c">段考寶座</text>
+    ${tomatoFace(170, 96, 15, done||p>=.35?'proud':'happy',
+      `<path d="M155 104l-10 6M185 104l10-10" stroke="${k}" stroke-width="3" stroke-linecap="round"/>`)}
+    ${done?`<path d="M158 82l3-12 5 7 4-10 4 10 5-7 3 12z" fill="#ffd23f" stroke="${k}" stroke-width="2" stroke-linejoin="round"/><circle cx="170" cy="72" r="2" fill="#e8283c"/>`
+          :`<text x="196" y="88" font-size="12" font-weight="900" fill="${k}">?</text>`}
+    </g>`;
+  // 扇風的番茄兵：一直幫冠軍搧扇子
+  const fanner = `<g transform="translate(110 124)">${tomatoFace(0, 0, 11, done?'happy':'sad')}
+    <g><animateTransform attributeName="transform" type="rotate" values="-12 6 0;18 6 0;-12 6 0" dur=".5s" repeatCount="indefinite"/><path d="M6 0l10-22" stroke="${k}" stroke-width="2.2"/><path d="M16-22q-12-8-2-18q14 2 10 18z" fill="#8fd3ff" stroke="${k}" stroke-width="2"/></g></g>`;
+  const gifts = CHAMP_GIFTS.slice(0,nGift).map(([x,y,f])=>`<g transform="translate(${x} ${y})">${f(k)}</g>`).join('');
+  const sign = `<g transform="translate(322 124)">${tomatoFace(0, 0, 11, done?'happy':'sad')}
+    <path d="M-10 4v-30" stroke="#8b5a2b" stroke-width="2.5"/><rect x="-36" y="-46" width="40" height="20" rx="3" fill="#fff" stroke="${k}" stroke-width="2"/>
+    <text x="-16" y="-32" text-anchor="middle" font-size="8" font-weight="900" fill="${done?'#c4161c':'#3a6fd8'}">${done?'下次換我':'幾家愁'}</text></g>`;
+  const confetti = done||p>=.7 ? [[40,40,'#ffd23f'],[80,26,'#2fbf5b'],[250,34,'#3a6fd8'],[290,52,'#ffd23f'],[120,30,'#e8463a'],[220,22,'#2fbf5b']]
+    .map(([x,y,c],i)=>`<rect x="${x}" y="${y}" width="5" height="8" fill="${c}" stroke="${k}" stroke-width="1" transform="rotate(${i*35} ${x} ${y})"><animateTransform attributeName="transform" type="translate" values="0 0;0 10;0 0" dur="${1.2+i*.2}s" repeatCount="indefinite" additive="sum"/></rect>`).join('') : '';
+  const say = done ? '寶座下次輪你坐！' : p<.35 ? '我是冠軍，請上貢！' : p<.7 ? '珍奶要半糖少冰～' : '我的皇冠呢？皇冠！';
+  return sceneWrap('linear-gradient(#5b2a6e,#8a3f8f 60%,#b5793f 60%)',
+    `${curtain}${confetti}${stage}${throne}${fanner}${gifts}${sign}
+     ${sceneBubble(196, 22, 120, say, done?'#c4161c':INK)}${done?sceneStars:''}`);
+}
+
+// ---------- 9. 黃仁勳逛夜市弄丟皮衣：幫 GPU 充滿讀書算力，送他重回 NVIDIA 舞台 ----------
+function jensenGuy(x, y, jacket=false, pose=0){
+  const k=INK;
+  const top = jacket
+    ? `<path d="M-15-2v-30q0-8 15-9q15 1 15 9v30z" fill="#1c1c1c" stroke="${k}" stroke-width="2.5" stroke-linejoin="round"/><path d="M-6-41l6 12 6-12" fill="#3a3a3a" stroke="#555" stroke-width="1.5"/><path d="M0-29v27" stroke="#9aa7b0" stroke-width="1.5"/><path d="M-12-30l5 6M12-30l-5 6" stroke="#555" stroke-width="1.5"/>`
+    : `<path d="M-14-2v-30q0-8 14-9q14 1 14 9v30z" fill="#9aa7b0" stroke="${k}" stroke-width="2.5" stroke-linejoin="round"/><path d="M-5-41q5 5 10 0" stroke="${k}" stroke-width="1.6" fill="none"/>`;
+  const arms = pose===2
+    ? `<path d="M-13-32l-10-14M13-32l10-16" stroke="${jacket?'#1c1c1c':'#9aa7b0'}" stroke-width="7" stroke-linecap="round"/><path d="M-13-32l-10-14M13-32l10-16" stroke="${k}" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".5"/>`
+    : `<path d="M-13-32l-8 18M13-32l9 14" stroke="${jacket?'#1c1c1c':'#9aa7b0'}" stroke-width="7" stroke-linecap="round"/>`;
+  return `<g transform="translate(${x} ${y})">
+    <path d="M-7 0v14M7 0v14" stroke="${k}" stroke-width="6" stroke-linecap="round"/><path d="M-10 14h6M4 14h7" stroke="${k}" stroke-width="4" stroke-linecap="round"/>
+    ${arms}${top}
+    <circle cx="0" cy="-52" r="12" fill="#f0c9a0" stroke="${k}" stroke-width="2.5"/>
+    <path d="M-12-55q-1-12 12-13q13 1 12 13q-4-7-12-7q-6 0-12 7z" fill="#d9d9d9" stroke="${k}" stroke-width="2"/>
+    <rect x="-10" y="-56" width="8" height="6" rx="1.5" fill="#fff" fill-opacity=".3" stroke="${k}" stroke-width="2"/><rect x="2" y="-56" width="8" height="6" rx="1.5" fill="#fff" fill-opacity=".3" stroke="${k}" stroke-width="2"/><path d="M-2-53h4" stroke="${k}" stroke-width="1.6"/>
+    <path d="M-4-45q4 4 8 0" stroke="${k}" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>`;
+}
+function jensenScene(done=false, p=0){
+  p=done?1:Math.max(0,Math.min(1,p||0)); const k=INK;
+  const cells = 8, on = done ? cells : Math.floor(p*cells);
+  const jacket = done || p>=.7;
+  // GPU 晶片：一格一格充電，滿了會冒出綠光
+  const gpu = (x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})">
+    ${[...Array(6)].map((_,i)=>`<path d="M${-30+i*12} 26v8M${-30+i*12} -26v-8" stroke="#c9a227" stroke-width="3"/>`).join('')}
+    <rect x="-38" y="-26" width="76" height="52" rx="6" fill="#2b2b2b" stroke="${k}" stroke-width="3"/>
+    <rect x="-30" y="-18" width="60" height="22" rx="3" fill="#111" stroke="#76b900" stroke-width="1.5"/>
+    ${[...Array(cells)].map((_,i)=>`<rect x="${-27+i*7}" y="-15" width="5.5" height="16" rx="1" fill="${i<on?'#76b900':'#3a3a3a'}"/>`).join('')}
+    <text x="0" y="18" text-anchor="middle" font-size="8.5" font-weight="900" fill="#76b900">讀書算力 ${Math.round(p*100)}%</text></g>`;
+  const glow = done||p>=.7 ? `<circle cx="276" cy="64" r="52" fill="#76b900" opacity=".18"><animate attributeName="opacity" values=".1;.3;.1" dur="1.2s" repeatCount="indefinite"/></circle>` : '';
+  if (done) {
+    // 完成：站上 NVIDIA 舞台，大螢幕亮綠光，高舉番茄晶片
+    const screen = `<rect x="14" y="10" width="170" height="92" rx="6" fill="#111" stroke="${k}" stroke-width="3"/>
+      <text x="99" y="42" text-anchor="middle" font-size="22" font-weight="900" fill="#76b900" letter-spacing="2">NVIDIA</text>
+      <text x="99" y="60" text-anchor="middle" font-size="10" font-weight="900" fill="#fff">番茄晶片 發表會</text>
+      <text x="99" y="78" text-anchor="middle" font-size="8" font-weight="900" fill="#cfe9a0">The more you study,</text>
+      <text x="99" y="90" text-anchor="middle" font-size="8" font-weight="900" fill="#cfe9a0">the more you save!</text>`;
+    const beams = `<path d="M210 0L230 150H270zM330 0L262 150H302z" fill="#76b900" opacity=".18"/>`;
+    const chip = `<g transform="translate(276 78)"><rect x="-12" y="-10" width="24" height="20" rx="3" fill="#2b2b2b" stroke="${k}" stroke-width="2"/>${tomatoFace(0,0,6,'happy')}
+      <path d="M-6-14q-3-6 0-10M6-14q3-6 0-10" stroke="#76b900" stroke-width="2" fill="none" stroke-linecap="round"/></g>`;
+    return sceneWrap('linear-gradient(#0d1a08,#1d3410 84%,#2b2b2b 84%)',
+      `${beams}${screen}<path d="M0 150h340v28H0z" fill="#2b2b2b" stroke="${k}" stroke-width="3"/><path d="M0 150h340" stroke="#76b900" stroke-width="3"/>
+       ${jensenGuy(252, 136, true, 2)}${chip}
+       ${sceneBubble(196, 30, 110, '讀越多，省越多！', '#4d7a00')}${sceneStars}`);
+  }
+  // 夜市：雞排攤、燈泡、一路掛著皮衣走過去的番茄兵
+  const bulbs = [...Array(9)].map((_,i)=>`<circle cx="${10+i*22}" cy="${14+(i%2)*4}" r="4" fill="#ffd23f" stroke="${k}" stroke-width="1.5"><animate attributeName="opacity" values="1;.5;1" dur="${.8+(i%3)*.3}s" repeatCount="indefinite"/></circle>`).join('');
+  const stall = `<path d="M0 16q100 12 200 0" stroke="${k}" stroke-width="1.5" fill="none"/>${bulbs}
+    <rect x="10" y="40" width="82" height="22" rx="3" fill="#ffd23f" stroke="${k}" stroke-width="2.5"/><text x="51" y="56" text-anchor="middle" font-size="12" font-weight="900" fill="#c4161c">大雞排</text>
+    <path d="M14 62v86M88 62v86" stroke="#8b5a2b" stroke-width="4"/><rect x="8" y="104" width="86" height="12" fill="#e8463a" stroke="${k}" stroke-width="2.5"/>
+    <path d="M28 104q-4-12 8-14q12 0 10 14z" fill="#d98a2b" stroke="${k}" stroke-width="2"/><path d="M56 104q-3-10 8-12q10 1 8 12z" fill="#d98a2b" stroke="${k}" stroke-width="2"/>`;
+  const ground = `<path d="M0 150h340v28H0z" fill="#5a4a3a" stroke="${k}" stroke-width="3"/>`;
+  // 還沒穿皮衣：皮衣被番茄兵扛在頭上走過來；穿上之後，番茄兵只剩加油
+  const jacketCarry = jacket ? '' : `<g transform="translate(${(252-p*40).toFixed(1)} 120)"><path d="M-14 0v-18q0-6 14-7q14 1 14 7v18z" fill="#1c1c1c" stroke="${k}" stroke-width="2" stroke-linejoin="round"/><path d="M-5-25l5 9 5-9" fill="#3a3a3a"/><path d="M-14-16l-8 12M14-16l8 12" stroke="#1c1c1c" stroke-width="6" stroke-linecap="round"/></g>`;
+  const chicken = jacket ? '' : `<g transform="translate(${180-18} ${136-30})"><path d="M0 0q-6-12 6-14q12 0 10 14z" fill="#d98a2b" stroke="${k}" stroke-width="2"/></g>`;
+  const say = p<.35 ? '我的皮衣呢？雞排先吃完' : p<.7 ? '算力充電中，再讀一顆！' : '皮衣穿好！導航開機！';
+  return sceneWrap('linear-gradient(#141b3a,#2a2f66 70%,#5a4a3a 70%)',
+    `${stall}${glow}${ground}${gpu(276, 64, .95)}${jensenGuy(180, 136, jacket, jacket?2:0)}${chicken}${jacketCarry}
+     ${jacket?`<path d="M232 120q20-8 34-28" stroke="#76b900" stroke-width="3" fill="none" stroke-dasharray="5 4"><animate attributeName="stroke-dashoffset" values="18;0" dur=".6s" repeatCount="indefinite"/></path>`:''}
+     ${sceneBubble(110, 30, 120, say, jacket?'#4d7a00':INK)}`);
+}
+
+// ---------- 10. 12/12 童軍成團典禮：升番茄團旗、幫團寵大白鵝繫領巾、對營火行三指禮 ----------
+function gooseGuy(x, y, stage=0){
+  const k=INK;
+  const scarf = stage>=1 ? `<path d="M-6-34l14 2l-4 16z" fill="#2fbf5b" stroke="${k}" stroke-width="2" stroke-linejoin="round"/><path d="M-7-36q8 4 16 2" stroke="#2fbf5b" stroke-width="5" stroke-linecap="round"/>${stage>=2?`<circle cx="2" cy="-31" r="3.4" fill="#ffd23f" stroke="${k}" stroke-width="1.6"/>`:''}` : '';
+  const wing = stage>=3
+    ? `<g transform="translate(-8 -42)"><path d="M0 18q-6-14 0-28" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M0 18q-6-14 0-28" stroke="${k}" stroke-width="1.6" fill="none"/><path d="M-3-10l-3-8M0-11l0-9M3-10l3-8" stroke="${k}" stroke-width="2.2" stroke-linecap="round"/></g>`
+    : `<path d="M8-10q-14-10-22 4q10 10 22 2z" fill="#f2f2f2" stroke="${k}" stroke-width="2"/>`;
+  return `<g transform="translate(${x} ${y})">
+    <path d="M-4 0v10M6 0v10" stroke="#ff8a1f" stroke-width="3"/><path d="M-9 10h8M1 10h9" stroke="#ff8a1f" stroke-width="3" stroke-linecap="round"/>
+    <path d="M-20-12q0-12 18-12q20 0 22 12q-2 14-20 14q-20 0-20-14z" fill="#fff" stroke="${k}" stroke-width="2.5"/>
+    <path d="M-2-22q-6-14 0-26q6-10 14-4q4 6-4 10q-4 6-2 20" fill="#fff" stroke="${k}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M12-50l10 4-10 4z" fill="#ff8a1f" stroke="${k}" stroke-width="2" stroke-linejoin="round"/><circle cx="6" cy="-48" r="1.8" fill="${k}"/>
+    ${scarf}${wing}</g>`;
+}
+function scoutScene(done=false, p=0){
+  p=done?1:Math.max(0,Math.min(1,p||0)); const k=INK;
+  const st = done ? 3 : p>=.7 ? 2 : p>=.35 ? 1 : 0;
+  const fy = 112 - p*92;   // 團旗慢慢升上去
+  const pole = `<path d="M34 150V12" stroke="#7a4a28" stroke-width="4"/><circle cx="34" cy="10" r="4" fill="#ffd23f" stroke="${k}" stroke-width="2"/>
+    <g transform="translate(36 ${fy.toFixed(1)})"><path d="M0 0h52q-6 9 0 18h-52z" fill="#2fbf5b" stroke="${k}" stroke-width="2.5" stroke-linejoin="round">${done?`<animateTransform attributeName="transform" type="skewY" values="0;4;0" dur="1s" repeatCount="indefinite"/>`:''}</path>
+      ${tomatoFace(16, 9, 6.5, 'happy')}<text x="36" y="13" text-anchor="middle" font-size="7.5" font-weight="900" fill="#fff">番茄團</text></g>`;
+  const tent = `<path d="M262 150l34-52l34 52z" fill="#ffb84a" stroke="${k}" stroke-width="2.5" stroke-linejoin="round"/><path d="M296 98v52M286 150l10-22l10 22" stroke="${k}" stroke-width="2" fill="#7a4a28"/>`;
+  // 營火：進度越多火越大；完成時火焰比出童軍三指禮回禮
+  const fs = done ? 1.4 : .5+p*.8;
+  const fire = `<path d="M146 152l48-10M146 142l48 10" stroke="#7a4a28" stroke-width="6" stroke-linecap="round"/><path d="M146 152l48-10M146 142l48 10" stroke="${k}" stroke-width="1.2" stroke-linecap="round" opacity=".4"/>
+    ${sceneFlame(162,144,fs*.75)}${sceneFlame(172,142,fs)}${sceneFlame(182,144,fs*.75)}
+    ${st>=2?`<circle cx="168" cy="${142-fs*14}" r="1.6" fill="${k}"/><circle cx="176" cy="${142-fs*14}" r="1.6" fill="${k}"/>`:''}
+    ${done?`<g transform="translate(172 ${142-fs*32})"><path d="M-6 0v-14M0 0v-16M6 0v-14" stroke="#ff7a1a" stroke-width="4.5" stroke-linecap="round"/><path d="M-6 0v-14M0 0v-16M6 0v-14" stroke="#ffd23f" stroke-width="2" stroke-linecap="round"/></g>`:''}`;
+  const steps = ['升團旗','繫領巾','打平結','三指禮'];
+  const list = `<g transform="translate(234 8)"><rect x="0" y="0" width="100" height="64" rx="4" fill="#fffdf4" stroke="${k}" stroke-width="2.2"/>
+    <text x="50" y="13" text-anchor="middle" font-size="8.5" font-weight="900" fill="#2f7a2a">12/12 成團典禮</text>
+    ${steps.map((s,i)=>{ const ok=done||i<st; return `<text x="12" y="${26+i*11}" font-size="8" font-weight="900" fill="${ok?'#2f7a2a':'#9a9a9a'}">${ok?'✔':'○'} ${s}</text>`; }).join('')}</g>`;
+  const say = done ? '嘎！日行一善！' : p<.35 ? '嘎？鵝也能入團？' : p<.7 ? '領巾很適合我嘎' : '平結不要打成死結嘎！';
+  return sceneWrap('linear-gradient(#ffcf8a,#ffe9c2 60%,#7cc860 60%,#5aa845)',
+    `${pole}${tent}${list}${fire}${gooseGuy(226, 140, st)}
+     ${sceneBubble(96, 6, 110, say, done?'#2f7a2a':INK)}${done?sceneStars:''}`);
 }
 
 // ---------- 計時中：土裡慢慢長出來 ----------
