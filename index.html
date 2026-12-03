@@ -3235,7 +3235,9 @@ const OATH_TEXTS = [
    threat:'⚠️ 欺騙神明，番茄醬會從天而降，<b>淹沒你的考卷</b>，黑白無常還會在旁邊拍照。', end:'六～七！（雙手上下晃）'},
 ];
 function oathText(day){ const n=Math.floor(new Date((day||ymd())+'T12:00:00').getTime()/86400000); return OATH_TEXTS[((n%OATH_TEXTS.length)+OATH_TEXTS.length)%OATH_TEXTS.length]; }
-const OATH_FROM = '2026-11-23';   // 從這天（手機日期）開始要念誓言
+// 從這天（手機日期）開始要念誓言，第 3、6、9 顆的神明警語也從這天開始。
+//   原本 2026-11-23 起；12/3 暫停三週（下次段考還有六週），2026-12-24 自動恢復。
+const OATH_FROM = '2026-12-24';
 const OATH_SEC = 6.7;   // 念完才能按：6.7 秒
 function oathGod(day){ const n=Math.floor(new Date((day||ymd())+'T12:00:00').getTime()/86400000); return OATH_GODS[((n%OATH_GODS.length)+OATH_GODS.length)%OATH_GODS.length]; }
 const oathKey = () => `tg-oath-${S.gid}-${S.me?.uid}-${ymd()}`;
