@@ -2160,12 +2160,14 @@ function makeLocalAPI(){
     return {
       users:{me:{groups:[gid,'DEMO02','DEMO03','DEMO04'], current:''}},
       groups:{[gid]:{
-        doc:{name:'67番茄園', theme:'tomato', subjects:[...SUBJECTS.filter(x=>!['社會','理化','其他'].includes(x.name)), {name:'超修',color:'#ff5fa2',unit:'超修兵',skill:'超級修煉中，讀到一半頭上會冒煙'}, SUBJECTS.find(x=>x.name==='其他')], examName:TEMPLATE.name, examDate:TEMPLATE.examDate, owner:'me', members:['me','f1','f2','f3']},
+        doc:{name:'67番茄園', theme:'tomato', subjects:[...SUBJECTS.filter(x=>!['社會','理化','其他'].includes(x.name)), {name:'超修',color:'#ff5fa2',unit:'超修兵',skill:'超級修煉中，讀到一半頭上會冒煙'}, SUBJECTS.find(x=>x.name==='其他')], examName:TEMPLATE.name, examDate:TEMPLATE.examDate, owner:'me', members:['me','f1','f2','f3','f4','f5']},
         members:{
           me:{name:'我', photo:'', joinedAt:Date.now()},
           f1:{name:'小安', photo:'', tomatoes:sum(f1.dt), minutes:sum(f1.dm), dm:f1.dm, dt:f1.dt, sm:{'數學':150,'英文':125,'生物':100,'國文':75}, studying:{subject:'數學', title:'公因數、公倍數應用問題', endsAt:Date.now()+14*60000}},
           f2:{name:'阿哲', photo:'', tomatoes:sum(f2.dt), minutes:sum(f2.dm), dm:f2.dm, dt:f2.dt, sm:{'英文':100,'歷史':50,'國文':75}, ketchup:1},
           f3:{name:'阿凱', photo:'', tomatoes:sum(f3.dt), minutes:sum(f3.dm), dm:f3.dm, dt:f3.dt, sm:{'數學':125,'地理':75,'公民':50}},
+          f4:{name:'小宇', photo:'', joinedAt:Date.now()-12*86400000},
+          f5:{name:'阿妮', photo:'', joinedAt:Date.now()-20*86400000, tomatoes:2, minutes:50, dm:{[addDays(today,-10)]:50}, dt:{[addDays(today,-10)]:2}, sm:{'英文':50}},
         },
         tasks, progress, sessions:{},
         contacts:{me:{email:'me@example.com',name:'我'}, f1:{email:'xiaoan.chen@gmail.com',name:'小安'}, f2:{email:'azhe0312@gmail.com',name:'阿哲'}},
@@ -2956,6 +2958,36 @@ function noMissionCard(){
   return `<div class="card"><h2>本週遠征</h2>
     <p class="small" style="margin:6px 0 0;font-weight:700">🚧 新任務準備中，敬請期待！大家照樣讀書，${TH().unit}一樣會長出來。</p></div>`;
 }
+// 戰友一列（遠征頁）
+function friendRow({u,st,m}){
+  const now=Date.now(), live=m.studying&&m.studying.endsAt>now, subj=subjectStats(u);
+  const last=isDormant(u) ? lastRecordDay(m) : null;
+  return `<details style="border-top:2px dashed #d8cfb8;padding:12px 0 4px;margin-top:8px">
+        <summary><div class="friend">${avatar(u,'lg')}<div class="grow">
+          <div class="row between"><b>${esc(m.name||'同學')}${u===S.me.uid&&m.name!=='我'?'（我）':''}</b>${u===S.group.owner?' <span class="tag">團長</span>':''}${m.bot?' <span class="tag">珍珠夥伴</span>':''}<span class="small" style="white-space:nowrap;font-weight:900">${st.streak>=2?`🔥${st.streak} 天`:''}${m.ketchup?`　${TH().failIc}${m.ketchup}`:''}</span></div>
+          ${live?`<span class="live">正在讀 ${esc(m.studying.subject)}・剩 ${Math.max(1,Math.ceil((m.studying.endsAt-now)/60000))} 分</span>`:''}
+          ${m.botStatus&&m.botStatus.type!=='study'?`<span class="small" style="font-weight:700">${m.botStatus.ic} ${esc(m.botStatus.text)}</span>`:''}
+          ${!m.bot&&isBoba()&&sleptAt(m)!=null?`<span class="small" style="font-weight:700">😴 ${hhmm(sleptAt(m))} 說要去睡覺了</span>`:''}
+          ${last!=null?`<span class="small" style="display:block;font-weight:700">💤 ${last?`最後一次紀錄是 ${+last.slice(5,7)}/${+last.slice(8,10)}`:'加入後還沒有讀書紀錄'}</span>`:''}
+          ${miniArmy(u)}${shopShelf(u)}
+          <div class="stat" style="grid-template-columns:repeat(4,1fr)"><div><b>${st.todayMin}</b><span>今天(分)</span></div><div><b>${Math.round(st.week/6)/10}</b><span>本週(時)</span></div><div><b>${st.donePct}%</b><span>完成</span></div><div><b>${st.mastPct}%</b><span>熟練</span></div></div>
+        </div></div></summary>
+        <div style="padding:6px 0 4px 60px">${m.bot?`<span class="small">「${esc(botOf(u)?.intro||'')}」</span>`:subj.map(s=>`<div style="margin-top:8px"><div class="row between tiny"><span>${chip(s.name)} <b>${s.done}/${s.total}</b></span><span>熟練 ${Math.round(s.mast/(3*s.total)*100)}%</span></div><div class="bar" style="height:9px;margin-top:3px"><i style="width:${s.done/s.total*100}%;background:${subjColor(s.name)}"></i></div></div>`).join('')||'<span class="small">還沒有任務</span>'}</div>
+  </details>`;
+}
+// 一週沒有新紀錄的戰友：最近 7 天（含今天）都沒有讀書時間或番茄，而且加入超過 7 天。
+// 自己、珍珠夥伴、正在讀書的人不算。收進遠征頁「戰友們」最下面的收合區塊。
+const DORMANT_DAYS=7;
+function lastRecordDay(m){ let last=''; [m.dm||{}, m.dt||{}].forEach(o=>Object.entries(o).forEach(([d,v])=>{ if(v>0 && d>last) last=d; })); return last; }
+function isDormant(u){
+  const m=S.members[u];
+  if (!m || m.bot || u===S.me?.uid) return false;
+  if (m.studying && m.studying.endsAt>Date.now()) return false;
+  if (typeof m.joinedAt==='number' && Date.now()-m.joinedAt < DORMANT_DAYS*86400000) return false;
+  const last=lastRecordDay(m);
+  return !last || last<=addDays(ymd(),-DORMANT_DAYS);
+}
+document.addEventListener('toggle', e=>{ if (e.target?.id==='dormant'){ S.dormantOpen=e.target.open; const sm=e.target.querySelector(':scope>summary'); if(sm) sm.textContent=sm.textContent.replace(/點這裡(展開|收起)/, '點這裡'+(e.target.open?'收起':'展開')); } }, true);
 function viewFriends(){
   const uids=(S.group.members||[]).filter(u=>S.members[u]);
   const realRows=uids.map(u=>({u, st:memberStats(u), m:S.members[u]}));
@@ -2966,6 +2998,7 @@ function viewFriends(){
   const now=Date.now();
   const link=`${location.origin}${location.pathname}#join-${S.gid}`;
   const studyingN=rows.filter(r=>r.m.studying&&r.m.studying.endsAt>now).length;
+  const dormant=rows.filter(r=>isDormant(r.u)), active=rows.filter(r=>!isDormant(r.u));
   // 本週遠征：照 MISSION_PLAN 一個接一個，達成就換下一個
   const hp=realRows.length>=4 ? 67 : Math.max(17, realRows.length*17);
   const W=missionState(realRows.map(r=>r.u),hp);
@@ -2975,20 +3008,11 @@ function viewFriends(){
   <div class="card">
     <div class="row between"><h2>戰友們</h2>${studyingN?`<span class="live">${studyingN} 人正在讀</span>`:''}</div>
     <div class="hscroll" style="margin-top:10px">${[['week','本週時間'],['done','完成度'],['name','名字']].map(([v,l])=>`<button class="pill ${k===v?'on':''}" data-a="fsort" data-v="${v}">${l}</button>`).join('')}</div>
-    ${rows.map(({u,st,m})=>{
-      const live=m.studying&&m.studying.endsAt>now;
-      const subj=subjectStats(u);
-      return `<details style="border-top:2px dashed #d8cfb8;padding:12px 0 4px;margin-top:8px">
-        <summary><div class="friend">${avatar(u,'lg')}<div class="grow">
-          <div class="row between"><b>${esc(m.name||'同學')}${u===S.me.uid&&m.name!=='我'?'（我）':''}</b>${u===S.group.owner?' <span class="tag">團長</span>':''}${m.bot?' <span class="tag">珍珠夥伴</span>':''}<span class="small" style="white-space:nowrap;font-weight:900">${st.streak>=2?`🔥${st.streak} 天`:''}${m.ketchup?`　${TH().failIc}${m.ketchup}`:''}</span></div>
-          ${live?`<span class="live">正在讀 ${esc(m.studying.subject)}・剩 ${Math.max(1,Math.ceil((m.studying.endsAt-now)/60000))} 分</span>`:''}
-          ${m.botStatus&&m.botStatus.type!=='study'?`<span class="small" style="font-weight:700">${m.botStatus.ic} ${esc(m.botStatus.text)}</span>`:''}
-          ${!m.bot&&isBoba()&&sleptAt(m)!=null?`<span class="small" style="font-weight:700">😴 ${hhmm(sleptAt(m))} 說要去睡覺了</span>`:''}
-          ${miniArmy(u)}${shopShelf(u)}
-          <div class="stat" style="grid-template-columns:repeat(4,1fr)"><div><b>${st.todayMin}</b><span>今天(分)</span></div><div><b>${Math.round(st.week/6)/10}</b><span>本週(時)</span></div><div><b>${st.donePct}%</b><span>完成</span></div><div><b>${st.mastPct}%</b><span>熟練</span></div></div>
-        </div></div></summary>
-        <div style="padding:6px 0 4px 60px">${m.bot?`<span class="small">「${esc(botOf(u)?.intro||'')}」</span>`:subj.map(s=>`<div style="margin-top:8px"><div class="row between tiny"><span>${chip(s.name)} <b>${s.done}/${s.total}</b></span><span>熟練 ${Math.round(s.mast/(3*s.total)*100)}%</span></div><div class="bar" style="height:9px;margin-top:3px"><i style="width:${s.done/s.total*100}%;background:${subjColor(s.name)}"></i></div></div>`).join('')||'<span class="small">還沒有任務</span>'}</div>
-      </details>`; }).join('')}
+    ${active.map(friendRow).join('')}
+    ${dormant.length?`<details id="dormant" ${S.dormantOpen?'open':''} style="border-top:2px dashed #d8cfb8;margin-top:8px;padding-top:10px">
+      <summary class="small" style="text-align:center;color:var(--muted);font-weight:700">💤 ${dormant.length} 位戰友一週沒有新紀錄，點這裡${S.dormantOpen?'收起':'展開'}</summary>
+      ${dormant.map(friendRow).join('')}
+    </details>`:''}
   </div>
   <div class="card">
     <h2>拉朋友入隊</h2>
