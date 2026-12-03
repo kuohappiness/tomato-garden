@@ -2483,6 +2483,10 @@ async function makeFirebaseAPI(cfg){
     async getGuest(token){ const d=await getDoc(doc(db,'guests',token)); return d.exists()?d.data():null; },
     setGuest(token,data){ return setDoc(doc(db,'guests',token),data); },
     delGuest(token){ return deleteDoc(doc(db,'guests',token)); },
+    // 段考成績單：存在 users/{uid}/exams，只有本人讀得到
+    async listExams(uid){ const qs=await getDocs(collection(db,'users',uid,'exams')); const o={}; qs.forEach(d=>o[d.id]=d.data()); return o; },
+    setExam(uid,id,data){ return setDoc(doc(db,'users',uid,'exams',id), data); },
+    delExam(uid,id){ return deleteDoc(doc(db,'users',uid,'exams',id)); },
     watchMySessions(gid,uid,cb){ return onSnapshot(query(collection(db,'groups',gid,'sessions'), where('uid','==',uid)), qs=>{ const a=[]; qs.forEach(d=>a.push({id:d.id,...d.data()})); a.sort((x,y)=>y.endedAt-x.endedAt); cb(a); }, ()=>{}); },
   };
 }
@@ -2508,8 +2512,8 @@ function makeLocalAPI(){
         doc:{name:'67番茄園', theme:'tomato', subjects:[...SUBJECTS.filter(x=>!['社會','理化','其他'].includes(x.name)), {name:'超修',color:'#ff5fa2',unit:'超修兵',skill:'超級修煉中，讀到一半頭上會冒煙'}, SUBJECTS.find(x=>x.name==='其他')], examName:TEMPLATE.name, examDate:TEMPLATE.examDate, owner:'me', members:['me','f1','f2','f3','f4','f5']},
         members:{
           me:{name:'我', photo:'', joinedAt:Date.now()},
-          f1:{name:'小安', photo:'', tomatoes:sum(f1.dt), minutes:sum(f1.dm), dm:f1.dm, dt:f1.dt, sm:{'數學':150,'英文':125,'生物':100,'國文':75}, studying:{subject:'數學', title:'公因數、公倍數應用問題', endsAt:Date.now()+14*60000}},
-          f2:{name:'阿哲', photo:'', tomatoes:sum(f2.dt), minutes:sum(f2.dm), dm:f2.dm, dt:f2.dt, sm:{'英文':100,'歷史':50,'國文':75}, ketchup:1},
+          f1:{name:'小安', photo:'', tomatoes:sum(f1.dt), minutes:sum(f1.dm), dm:f1.dm, dt:f1.dt, sm:{'數學':150,'英文':125,'生物':100,'國文':75}, challenge:{subs:['數學','英文'],exam:'第二次段考',at:Date.now()}, studying:{subject:'數學', title:'公因數、公倍數應用問題', endsAt:Date.now()+14*60000}},
+          f2:{name:'阿哲', photo:'', tomatoes:sum(f2.dt), minutes:sum(f2.dm), dm:f2.dm, dt:f2.dt, sm:{'英文':100,'歷史':50,'國文':75}, ketchup:1, challenge:{subs:['數學'],exam:'第二次段考',at:Date.now()}},
           f3:{name:'阿凱', photo:'', tomatoes:sum(f3.dt), minutes:sum(f3.dm), dm:f3.dm, dt:f3.dt, sm:{'數學':125,'地理':75,'公民':50}},
           f4:{name:'小宇', photo:'', joinedAt:Date.now()-12*86400000},
           f5:{name:'阿妮', photo:'', joinedAt:Date.now()-20*86400000, tomatoes:2, minutes:50, dm:{[addDays(today,-10)]:50}, dt:{[addDays(today,-10)]:2}, sm:{'英文':50}},
@@ -2598,6 +2602,9 @@ function makeLocalAPI(){
     async getGuest(token){ return structuredClone((D.guests||{})[token]||null); },
     async setGuest(token,data){ D.guests=D.guests||{}; D.guests[token]=data; save(); },
     async delGuest(token){ if(D.guests) delete D.guests[token]; save(); },
+    async listExams(uid){ return structuredClone((D.exams||{})[uid]||{}); },
+    async setExam(uid,id,data){ D.exams=D.exams||{}; (D.exams[uid]=D.exams[uid]||{})[id]=structuredClone(data); save(); },
+    async delExam(uid,id){ if(D.exams?.[uid]) delete D.exams[uid][id]; save(); },
     resetDemo(){ lsDel(KEY); D=seed(); lsSet(KEY,D); save(); },
   };
 }
@@ -2672,7 +2679,7 @@ async function boot(){
 // 登入後：一定要是 Google 帳號才能進去（免帳號、Email 的舊帳號要先綁定 Google，紀錄會保留）
 async function afterAuth(u){
     unsubs.forEach(f=>f()); unsubs=[];
-    S.me=u; S.group=null; S.gid=null; S.members={}; S.rawMembers={}; S.tasks=[]; S.progress={};
+    S.me=u; S.exams=null; S.group=null; S.gid=null; S.members={}; S.rawMembers={}; S.tasks=[]; S.progress={};
     if (!u || !u.google) { S.loading=false; render(); return; }
     S.loading=true; render();
     try {
@@ -2730,6 +2737,7 @@ function subscribe(gid){
   unsubs.push(S.api.watchMySessions(gid, S.me.uid, s=>{ S.sessions=s; S.loaded.sessions=1; render(); }));
   unsubs.push(S.api.watchChars(gid, c=>{ S.rawChars=c; botSync(); S.loaded.chars=1; render(); }));
   unsubs.push(S.api.watchSends(gid, a=>{ S.rawSends=a; botSync(); S.loaded.sends=1; render(); }));
+  loadExams();
   // 確保自己的成員資料存在
   S.api.setMember(gid, S.me.uid, {photo:S.me.photo||''}).catch(()=>{});
   // 登記自己的 Google 信箱（只有團長看得到），團長才認得出誰是誰
@@ -2898,6 +2906,8 @@ function viewToday(){
   const row = x => taskRow(x,{play:!t});
   return `
   ${sleepCard()}
+  ${!t?weeklyCard():''}
+  ${!t?examCard():''}
   ${!t?noCharCard():''}
   <div class="card timer ${t?.mode==='break'?'break':''}" id="timercard">
     ${timerHTML}
@@ -3271,6 +3281,266 @@ function openCharDesigner(){
     <button class="btn ghost block" style="margin-top:8px" data-a="closeModal">取消</button>`);
 }
 function refreshDraft(){ const el=$('#cd_prev'); if(el) el.innerHTML=soldierSVG({subject:'其他',seed:7,custom:S.draft}); }
+// ======================================================================
+//  段考成績單（戰後檢討報告）
+//  紀錄存在 users/{uid}/exams/{學期_考次}：只有本人讀得到（firestore.rules 擋住別人）。
+//  隊友只看得到「下次要挑戰的科目」：寫在每個讀書社的 members/{uid}.challenge。
+// ======================================================================
+const EXAMS=[['e1','第一次段考'],['e2','第二次段考'],['e3','第三次段考'],['mock','模擬考']];
+const EX_VIBES=[['god','🤩','如有神助'],['ok','🙂','穩穩der'],['meh','😐','普普通通'],['boom','💥','考爆了']];
+const EX_WHY_GOOD=['有認真讀','上課沒神遊','題目我都寫過','錯題有訂正','猜題之神降臨','老師出佛心題'];
+const EX_WHY_BAD=['題目太爛','考前一天才翻開課本','粗心大魔王上身','時間不夠寫','讀錯範圍','考試時腦袋當機','熬夜變殭屍','其實我會，只是考卷不知道','誠實說：沒讀'];
+const EX_MOODS=['😎 我是天才','🙂 還行還行','🫠 我融化了','🍜 先讓我吃碗泡麵冷靜','🦖 我要進化了'];
+const EX_SUBJ_BASE=['國文','英文','數學','自然','社會','生物','理化','地理','歷史','公民'];
+const EX_CH_MAX=3;
+const exPlans = () => [`每天至少一${TH().cnt}${TH().unit}給它`,'上課不神遊','錯題本寫起來','不懂就問老師（不害羞）','考前一週不熬夜','手機先交給爸媽保管','找隊友一起讀'];
+// 學期：8 月～隔年 1 月是上學期，2～7 月是下學期（民國學年）
+function exTerm(d=new Date()){ const y=d.getFullYear()-1911, m=d.getMonth()+1; return m>=8 ? `${y}上` : m===1 ? `${y-1}上` : `${y-1}下`; }
+// 猜這次是第幾次段考：讀書社的考試名稱有寫就照它，不然看日期
+function exGuess(d=new Date()){
+  const nm=S.group?.examName||'', k=/第[一1]次/.test(nm)?'e1':/第[二2]次/.test(nm)?'e2':/第[三3]次/.test(nm)?'e3':/模擬/.test(nm)?'mock':'';
+  if (k && (!S.group?.examDate || S.group.examDate<=ymd(d))) return k;
+  const m=d.getMonth()+1, md=m*100+d.getDate();
+  if (m>=8 || m===1) return md>=1120 ? 'e2' : (m===1 && md>=112) ? 'e3' : m===1 ? 'e2' : 'e1';
+  return md>=615 ? 'e3' : md>=501 ? 'e2' : 'e1';
+}
+const exId = (term, exam) => `${term}_${exam}`;
+const exLabel = r => `${r.term||''}學期・${(EXAMS.find(x=>x[0]===r.exam)||[,'段考'])[1]}`;
+const exOrder = id => { const [t,e]=String(id).split('_'); return `${t}_${EXAMS.findIndex(x=>x[0]===e)}`; };
+const exSorted = () => Object.entries(S.exams||{}).sort((a,b)=>exOrder(a[0]).localeCompare(exOrder(b[0])));
+function exPrev(id){ const k=exOrder(id); return exSorted().filter(([i])=>exOrder(i)<k).map(([,r])=>r); }
+function exSubjOpts(){ const l=[...EX_SUBJ_BASE]; subjNames().forEach(n=>{ if(n!=='其他' && n!==SPORT.name && !l.includes(n)) l.push(n); }); return l; }
+const exKey = () => `tg-exlater:${S.me?.uid}:${ymd()}`;
+async function loadExams(force){
+  if (!S.me || S.guest || (S.exams && !force) || S._exLoading) return;
+  S._exLoading=true;
+  try { S.exams=await S.api.listExams(S.me.uid); } catch(e){ console.warn('exams',e); S.exams=S.exams||null; }
+  S._exLoading=false; render();
+}
+// 今天頁：還沒填這次段考，就出現提醒卡
+function examCard(){
+  if (!S.me || S.guest || !S.exams || lsGet(exKey())) return '';
+  const id=exId(exTerm(), exGuess()); if (S.exams[id]) return '';
+  const nm=(EXAMS.find(x=>x[0]===exGuess())||[])[1];
+  return `<div class="card" style="background:#e8f4ff"><div class="row" style="gap:12px;align-items:center">
+    <span style="font-size:2.4rem;line-height:1;flex:none">📝</span>
+    <div class="grow"><h2 style="margin:0">${nm}打完了！來寫戰後檢討報告</h2>
+      <p class="small" style="margin:4px 0 0">🔒 分數和排名<b>只有你自己看得到</b>，隊友只會看到你「下次要挑戰的科目」。大部分用點的，2 分鐘搞定。</p></div></div>
+    <div class="row" style="gap:8px;margin-top:10px"><button class="btn yellow grow" data-a="exOpen">開始填</button><button class="btn ghost sm" style="flex:none" data-a="exLater">今天先不要</button></div></div>`;
+}
+// 遠征頁：大家下次要挑戰的科目
+function challengeOf(m){ const c=m?.challenge; return c && Array.isArray(c.subs) && c.subs.length ? c : null; }
+function challengeLine(m){ const c=challengeOf(m); return c ? `<div class="tiny" style="margin-top:4px;font-weight:700">🎯 下次挑戰 ${c.subs.slice(0,EX_CH_MAX).map(chip).join(' ')}</div>` : ''; }
+function challengeBoard(uids){
+  const by={}; uids.forEach(u=>{ const c=challengeOf(S.members[u]); if(c) c.subs.slice(0,EX_CH_MAX).forEach(s=>{ (by[s]=by[s]||[]).push(u); }); });
+  const list=Object.entries(by).sort((a,b)=>b[1].length-a[1].length), mine=challengeOf(S.members[S.me.uid]);
+  return `<div class="card"><div class="row between"><h2>🎯 下次段考挑戰榜</h2>${list.length?`<span class="small" style="font-weight:700">${uids.filter(u=>challengeOf(S.members[u])).length} 人下戰帖</span>`:''}</div>
+    <p class="small" style="margin:4px 0 8px">大家下次要打倒的魔王科目。分數和排名都是祕密，只公開這個。</p>
+    ${list.length?list.map(([s,us])=>`<div class="row" style="gap:8px;padding:6px 0;border-top:2px dashed #d8cfb8;align-items:center">${chip(s)}<span class="grow small" style="font-weight:700">${us.map(u=>esc((S.members[u]||{}).name||'同學')).join('、')}</span><b class="small">${us.length} 人</b></div>`).join('')
+      :'<p class="small" style="font-weight:700">還沒有人下戰帖，你來當第一個！</p>'}
+    <button class="btn ${mine?'soft':'yellow'} block" style="margin-top:10px" data-a="exOpen">${mine?'📒 看我的成績單（只有我看得到）':'📝 登記段考成績＋選挑戰科目'}</button></div>`;
+}
+// ---------- 填寫 ----------
+function exBlank(term, exam){
+  const old=(S.exams||{})[exId(term,exam)];
+  if (old) return {...structuredClone(old), step:1, edit:true};
+  // 新的一張：科目先放一科，挑上次挑戰的科目當第一科
+  const last=exSorted().at(-1)?.[1], first=last?.ch?.[0] || '';
+  return {term, exam, subs:[{n:first, s:'', v:'', why:[]}], cls:'', sch:'', mood:'', gCls:'', gSch:'', ch:[], plan:[], note:'', step:1};
+}
+function exOpen(id){
+  loadExams();
+  if (id && S.exams?.[id]) { exReport(id); return; }
+  const g=exId(exTerm(), exGuess());
+  if (!id && S.exams?.[g]) { exReport(g); return; }
+  S.ex=exBlank(exTerm(), exGuess()); exDraw();
+}
+function exDraw(){
+  const html=exSheet(), sh=document.querySelector('#modal-root .sheet');
+  if (sh && S.exShown) { const top=sh.scrollTop; sh.innerHTML=html; sh.scrollTop=top; }
+  else { openModal(html); S.exShown=true; }
+}
+const exNum = (v,lo,hi,dec) => { if(v===''||v==null) return null; const n=dec?Math.round(parseFloat(v)*10)/10:parseInt(v,10); return Number.isFinite(n)&&n>=lo&&n<=hi ? n : NaN; };
+function exSteps(n){ return `<div class="row" style="gap:6px;justify-content:center;margin:2px 0 10px">${['戰報','排名','下次的我'].map((l,i)=>`<span class="pill ${n===i+1?'on':''}" style="font-size:.75rem;padding:2px 10px">${i+1} ${l}</span>`).join('')}</div>`; }
+function exSheet(){
+  const x=S.ex, prev=exPrev(exId(x.term,x.exam));
+  const lastScore = n => { for (let i=prev.length-1;i>=0;i--){ const s=(prev[i].subs||[]).find(y=>y.n===n); if(s&&s.s!=null) return s.s; } return null; };
+  const lastRec=prev.at(-1);
+  if (x.step===1) {
+    const opts=exSubjOpts();
+    return `<h2>📝 戰後檢討報告</h2>${exSteps(1)}
+    <div class="banner" style="margin:0 0 8px">🔒 這份報告只有你自己看得到。</div>
+    <label class="f">這次是哪一場戰役？（${esc(x.term)}學期）</label>
+    <div class="row wrap" style="gap:6px">${EXAMS.map(([k,l])=>`<button class="pill ${x.exam===k?'on':''}" data-a="exExam" data-v="${k}">${l}${(S.exams||{})[exId(x.term,k)]&&x.exam!==k?' ✓':''}</button>`).join('')}</div>
+    ${x.subs.map((s,i)=>{ const custom=s.custom || (s.n && !opts.includes(s.n)), ls=s.n?lastScore(s.n):null, good=s.v==='god'||s.v==='ok';
+      return `<div style="border:2.5px solid var(--ink);border-radius:14px;padding:10px;margin-top:12px;background:#fffdf5">
+        <div class="row" style="gap:8px;align-items:center"><b class="small" style="flex:none">第 ${i+1} 科</b>
+          <select data-ex="sub.${i}.sel" style="min-height:40px;padding:6px 10px"><option value="">選科目…</option>${opts.map(n=>`<option ${n===s.n&&!custom?'selected':''}>${esc(n)}</option>`).join('')}<option value="__custom" ${custom?'selected':''}>✏️ 自己打</option></select>
+          ${x.subs.length>1?`<button class="iconbtn" data-a="exDelSub" data-v="${i}" aria-label="刪掉這科" style="flex:none">✕</button>`:''}</div>
+        ${custom?`<input type="text" data-ex="sub.${i}.n" maxlength="8" value="${esc(s.n)}" placeholder="科目名稱，例如：健教" style="margin-top:6px">`:''}
+        <div class="row" style="gap:8px;margin-top:6px;align-items:center"><input type="number" inputmode="decimal" min="0" max="150" step="0.5" data-ex="sub.${i}.s" value="${s.s??''}" placeholder="幾分？" style="flex:0 0 110px">
+          <span class="small" style="font-weight:700">${ls!=null?`上次 ${ls} 分`:'分'}</span></div>
+        <div class="small" style="font-weight:700;margin-top:8px">考完的感覺</div>
+        <div class="row wrap" style="gap:6px;margin-top:4px">${EX_VIBES.map(([k,ic,l])=>`<button class="pill ${s.v===k?'on':''}" data-a="exVibe" data-v="${i}:${k}">${ic} ${l}</button>`).join('')}</div>
+        ${s.v?`<div class="small" style="font-weight:700;margin-top:8px">${good?'為什麼這麼神？（可以選很多個）':'兇手是誰？（可以選很多個）'}</div>
+        <div class="row wrap" style="gap:6px;margin-top:4px">${(good?EX_WHY_GOOD:EX_WHY_BAD).map(w=>`<button class="pill ${s.why.includes(w)?'on':''}" data-a="exWhy" data-v="${i}" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>`:''}
+      </div>`; }).join('')}
+    <button class="btn soft block" style="margin-top:10px" data-a="exAddSub">＋ 再加一科</button>
+    <button class="btn red block" style="margin-top:12px" data-a="exStep" data-v="2">下一步：排名 →</button>
+    <button class="btn ghost block" style="margin-top:8px" data-a="exClose">先不要</button>`;
+  }
+  if (x.step===2) {
+    return `<h2>🏆 排名大公開（只對你自己公開）</h2>${exSteps(2)}
+    <p class="small" style="margin:0 0 6px">還不知道排名可以先空著，之後再回來補。</p>
+    <div class="row" style="gap:10px"><div class="grow"><label class="f">班排</label><input type="number" inputmode="numeric" min="1" max="200" data-ex="cls" value="${x.cls??''}" placeholder="第幾名"></div>
+      <div class="grow"><label class="f">校排</label><input type="number" inputmode="numeric" min="1" max="3000" data-ex="sch" value="${x.sch??''}" placeholder="第幾名"></div></div>
+    ${lastRec&&(lastRec.cls||lastRec.sch)?`<p class="small" style="margin:6px 0 0;font-weight:700">上次：${lastRec.cls?`班排 ${lastRec.cls}`:''}${lastRec.cls&&lastRec.sch?'・':''}${lastRec.sch?`校排 ${lastRec.sch}`:''}</p>`:''}
+    <label class="f">看到成績單的當下，我…</label>
+    <div class="row wrap" style="gap:6px">${EX_MOODS.map(m=>`<button class="pill ${x.mood===m?'on':''}" data-a="exMood" data-w="${esc(m)}">${esc(m)}</button>`).join('')}</div>
+    <div class="row" style="gap:8px;margin-top:14px"><button class="btn ghost" style="flex:none" data-a="exStep" data-v="1">← 上一步</button><button class="btn red grow" data-a="exStep" data-v="3">下一步：下次的我 →</button></div>`;
+  }
+  const cls=parseInt(x.cls)||0, sch=parseInt(x.sch)||0;
+  const chOpts=[...new Set([...x.subs.map(s=>s.n).filter(Boolean), ...exSubjOpts()])];
+  const goalPills=(key, cur, steps)=> cur>1 ? `<div class="row wrap" style="gap:6px;margin-top:6px">${steps.map(([n,l])=>`<button class="pill ${String(x[key])===String(Math.max(1,cur-n))?'on':''}" data-a="exGoal" data-v="${key}:${Math.max(1,cur-n)}">${l}</button>`).join('')}</div>` : '';
+  return `<h2>🚀 下次的我</h2>${exSteps(3)}
+    <p class="small" style="margin:0 0 6px">跟自己比就好：比上次進步一點點，就是贏。</p>
+    <div class="row" style="gap:10px"><div class="grow"><label class="f">下次班排目標</label><input type="number" inputmode="numeric" min="1" max="200" data-ex="gCls" value="${x.gCls??''}" placeholder="第幾名"></div>
+      <div class="grow"><label class="f">下次校排目標</label><input type="number" inputmode="numeric" min="1" max="3000" data-ex="gSch" value="${x.gSch??''}" placeholder="第幾名"></div></div>
+    ${goalPills('gCls', cls, [[0,'守住就好'],[1,'前進 1 名'],[3,'前進 3 名'],[5,'衝 5 名！']])}
+    ${goalPills('gSch', sch, [[0,'校排守住'],[10,'校排 +10'],[30,'校排 +30'],[100,'校排暴衝 +100']])}
+    <label class="f">下次要打倒的魔王科目（最多 ${EX_CH_MAX} 科）<span class="tag" style="margin-left:4px">隊友看得到</span></label>
+    <div class="row wrap" style="gap:6px">${chOpts.map(n=>`<button class="pill ${x.ch.includes(n)?'on':''}" data-a="exCh" data-w="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+    <p class="tiny" style="margin:4px 0 0">只有這一行會出現在遠征頁，讓隊友知道你要挑戰什麼。</p>
+    <label class="f">作戰計畫（可以選很多個）</label>
+    <div class="row wrap" style="gap:6px">${exPlans().map(p=>`<button class="pill ${x.plan.includes(p)?'on':''}" data-a="exPlan" data-w="${esc(p)}">${esc(p)}</button>`).join('')}</div>
+    <label class="f">給下次考完的自己一句話（可以不寫）</label>
+    <input type="text" data-ex="note" maxlength="40" value="${esc(x.note||'')}" placeholder="例如：數學你給我等著">
+    <div class="row" style="gap:8px;margin-top:14px"><button class="btn ghost" style="flex:none" data-a="exStep" data-v="2">← 上一步</button><button class="btn red grow" data-a="exSave">完成！看我的成績單</button></div>`;
+}
+function exCheck(step){
+  const x=S.ex;
+  if (step>=1) {
+    x.subs=x.subs.map(s=>({...s, n:String(s.n||'').trim().slice(0,8)}));
+    if (!x.subs.some(s=>s.n)) return '至少選一科';
+    const names=x.subs.filter(s=>s.n).map(s=>s.n); if (new Set(names).size!==names.length) return '有科目重複了';
+    for (const s of x.subs) if (s.n && Number.isNaN(exNum(s.s,0,150,true))) return `${s.n}的分數怪怪的（0～150）`;
+  }
+  if (step>=2) { if (Number.isNaN(exNum(x.cls,1,200))) return '班排要是 1～200'; if (Number.isNaN(exNum(x.sch,1,3000))) return '校排要是 1～3000'; }
+  if (step>=3) { if (Number.isNaN(exNum(x.gCls,1,200))) return '班排目標要是 1～200'; if (Number.isNaN(exNum(x.gSch,1,3000))) return '校排目標要是 1～3000';
+    if (!x.ch.length) return '選一科下次要挑戰的科目（隊友只會看到這個）'; }
+  return '';
+}
+async function exSave(){
+  const x=S.ex, err=exCheck(3); if (err) return toast(err);
+  const id=exId(x.term,x.exam);
+  const rec={term:x.term, exam:x.exam,
+    subs:x.subs.filter(s=>s.n).map(s=>({n:s.n, s:exNum(s.s,0,150,true), v:s.v||'', why:(s.why||[]).slice(0,10)})).slice(0,20),
+    cls:exNum(x.cls,1,200), sch:exNum(x.sch,1,3000), mood:x.mood||'', gCls:exNum(x.gCls,1,200), gSch:exNum(x.gSch,1,3000),
+    ch:x.ch.slice(0,EX_CH_MAX), plan:x.plan.slice(0,10), note:String(x.note||'').trim().slice(0,40), at:Date.now()};
+  await S.api.setExam(S.me.uid, id, rec);
+  S.exams={...(S.exams||{}), [id]:rec};
+  // 最新一次段考的挑戰科目，公開到自己參加的每個讀書社（只有科目名稱）
+  if (exSorted().at(-1)[0]===id) {
+    const ch={subs:rec.ch, exam:(EXAMS.find(e=>e[0]===rec.exam)||[,''])[1], at:Date.now()};
+    const gids=[...new Set([S.gid, ...(S.userDoc?.groups||[])].filter(Boolean))];
+    await Promise.all(gids.map(g=>S.api.setMember(g, S.me.uid, {challenge:ch}).catch(e=>console.warn('challenge',g,e))));
+  }
+  S.ex=null; S.exShown=false; exReport(id, true);
+}
+// ---------- 成績單 ----------
+function exDelta(d, unit){ return d>0?`<b style="color:#1f9d55">▲${d}${unit}</b>`:d<0?`<b style="color:#c0392b">▼${-d}${unit}</b>`:`<b>＝</b>`; }
+function exReport(id, fresh=false){
+  const r=(S.exams||{})[id]; if(!r) return;
+  S.ex=null; S.exShown=false;
+  const prev=exPrev(id), last=prev.at(-1);
+  const lastScore = n => { for (let i=prev.length-1;i>=0;i--){ const s=(prev[i].subs||[]).find(y=>y.n===n); if(s&&s.s!=null) return s.s; } return null; };
+  let up=0, cmp=0;
+  const rows=(r.subs||[]).map(s=>{ const ls=s.s!=null?lastScore(s.n):null, d=ls!=null?Math.round((s.s-ls)*10)/10:null; if(d!=null){ cmp++; if(d>0) up++; }
+    const vb=EX_VIBES.find(v=>v[0]===s.v);
+    return `<div style="padding:8px 0;border-top:2px dashed #d8cfb8"><div class="row between" style="align-items:center"><span>${chip(s.n)} ${vb?vb[1]:''}</span><span style="font-weight:900">${s.s!=null?`${s.s} 分`:'—'} ${d!=null?exDelta(d,''):''}</span></div>
+      ${d!=null?`<div class="tiny" style="font-weight:700">${d>0?'進步獸出沒！':d<0?'這是蹲下來，準備跳更高':'穩如泰山'}</div>`:''}
+      ${(s.why||[]).length?`<div class="tiny" style="margin-top:2px">${s.v==='god'||s.v==='ok'?'神助原因':'兇手'}：${s.why.map(esc).join('、')}</div>`:''}</div>`; }).join('');
+  const rk=(lbl, cur, old)=> cur ? `<div><b>${cur}</b><span>${lbl}${old?`<br>${cur<old?`進步 ${old-cur} 名 🚀`:cur>old?`助跑 ${cur-old} 名`:'守住了'}`:''}</span></div>` : '';
+  const head = cmp ? (up ? `這次有 <b>${up}</b> 科比上次進步！` : '這次先蹲低一點，下次跳更高') : '這是你的第一張成績單，下次就看得到進步了';
+  const hist=exSorted().reverse();
+  openModal(`<div class="celebrate" style="text-align:left">
+    <div class="row between" style="align-items:center"><h2 style="margin:0">📒 ${esc(exLabel(r))}</h2><span class="tag">🔒 只有你看得到</span></div>
+    ${fresh?`<p style="font-weight:900;margin:8px 0 0">報告寫好了！${esc(r.mood||'')}</p>`:''}
+    <p class="small" style="margin:6px 0 4px;font-weight:700">${head}</p>
+    ${rows}
+    ${r.cls||r.sch?`<div class="stat" style="grid-template-columns:repeat(2,1fr);margin-top:8px">${rk('班排',r.cls,last?.cls)}${rk('校排',r.sch,last?.sch)}</div>`:''}
+    <div style="margin-top:10px;padding:10px;border:2.5px solid var(--ink);border-radius:14px;background:#fff3c4">
+      <b>🚀 下次的我</b>
+      ${r.gCls||r.gSch?`<div class="small" style="font-weight:700;margin-top:4px">目標：${r.gCls?`班排 ${r.gCls}`:''}${r.gCls&&r.gSch?'・':''}${r.gSch?`校排 ${r.gSch}`:''}</div>`:''}
+      <div class="small" style="margin-top:4px">🎯 挑戰 ${(r.ch||[]).map(chip).join(' ')} <span class="tiny">（隊友只看得到這行）</span></div>
+      ${(r.plan||[]).length?`<div class="small" style="margin-top:4px">作戰計畫：${r.plan.map(esc).join('、')}</div>`:''}
+      ${r.note?`<div class="small" style="margin-top:4px;font-weight:700">「${esc(r.note)}」</div>`:''}
+    </div>
+    ${wkHistory(r)}
+    ${hist.length>1?`<label class="f">以前的成績單</label><div class="row wrap" style="gap:6px">${hist.map(([i,h])=>`<button class="pill ${i===id?'on':''}" data-a="exView" data-v="${esc(i)}">${esc(exLabel(h))}</button>`).join('')}</div>`:''}
+    <div class="row" style="gap:8px;margin-top:14px"><button class="btn soft grow" data-a="exEdit" data-v="${esc(id)}">修改</button><button class="btn yellow grow" data-a="exNew">填另一場</button></div>
+    <button class="btn ghost block" style="margin-top:8px" data-a="closeModal">好</button></div>`);
+}
+// ---------- 每週目標檢查站：寫完成績單後，每週跳出來一次（最多 8 週），勾一勾有沒有朝目標前進 ----------
+const EX_LV=[['🥶','完全不熟'],['😅','有點印象'],['🙂','還算熟'],['😎','熟到可以教別人']];
+const EX_WEEKS=8;
+const exWkKey = () => `tg-exwk:${S.me?.uid}:${weekStart()}`;
+function exActive(){ const e=exSorted().at(-1); if(!e) return null; const [id,r]=e;
+  const w0=mondayOf(ymd(new Date(r.at||Date.now()))), n=Math.round(daysBetween(w0, weekStart())/7);
+  return n>=1 && n<=EX_WEEKS && (r.ch||[]).length ? {id, r, n} : null; }
+// 最近 7 天自己讀了這科幾顆
+function exRecent(subj){ const from=addDays(ymd(),-6); return (S.sessions||[]).filter(s=>s.tomato && s.subject===subj && (s.date||'')>=from).length; }
+function exLeft(){ const d=S.group?.examDate; return d && d>ymd() ? daysBetween(ymd(), d) : null; }
+function weeklyCard(){
+  if (!S.me || S.guest || !S.exams || lsGet(exWkKey()) || examCard()) return '';
+  const A=exActive(); if (!A || (A.r.wk||{})[weekStart()]) return '';
+  const r=A.r, left=exLeft();
+  return `<div class="card" style="background:#eafbe7"><div class="row" style="gap:12px;align-items:center">
+    <span style="font-size:2.4rem;line-height:1;flex:none">📮</span>
+    <div class="grow"><h2 style="margin:0">每週目標檢查站・第 ${A.n} 週</h2>
+      <p class="small" style="margin:4px 0 0">${left!=null?`距離${esc(S.group.examName||'下次考試')}還有 <b>${left}</b> 天。`:''}你說過要挑戰 ${r.ch.map(chip).join(' ')}${r.gCls?`，班排目標 <b>${r.gCls}</b>`:''}。這週有往那邊前進嗎？</p></div></div>
+    <div class="row" style="gap:8px;margin-top:10px"><button class="btn yellow grow" data-a="wkOpen">來打勾</button><button class="btn ghost sm" style="flex:none" data-a="wkLater">這週先跳過</button></div></div>`;
+}
+function wkOpen(){
+  const A=exActive(); if(!A) return;
+  const old=(A.r.wk||{})[weekStart()]||{}, prevWk=Object.entries(A.r.wk||{}).filter(([k])=>k<weekStart()).sort().at(-1)?.[1];
+  S.wk={id:A.id, n:A.n, m:{...(old.m||{})}, p:[...(old.p||[])], prev:prevWk||null};
+  wkDraw();
+}
+function wkSheet(){
+  const w=S.wk, r=S.exams[w.id], left=exLeft();
+  return `<h2>📮 第 ${w.n} 週檢查站</h2>
+    <p class="small" style="margin:4px 0 8px">🔒 只有你看得到。${left!=null?`距離考試還有 <b>${left}</b> 天。`:''}${r.note?`<br>你上次對自己說：「${esc(r.note)}」`:''}</p>
+    ${r.ch.map(s=>{ const pv=w.prev?.m?.[s]; return `<div style="border:2.5px solid var(--ink);border-radius:14px;padding:10px;margin-top:10px;background:#fffdf5">
+      <div class="row between" style="align-items:center"><span>${chip(s)} <b class="small">這週熟到哪？</b></span><span class="tiny" style="font-weight:700">最近 7 天讀了 ${exRecent(s)} ${TH().cnt}</span></div>
+      <div class="row wrap" style="gap:6px;margin-top:6px">${EX_LV.map(([ic,l],i)=>`<button class="pill ${w.m[s]===i?'on':''}" data-a="wkLv" data-w="${esc(s)}" data-v="${i}">${ic} ${l}</button>`).join('')}</div>
+      ${pv!=null?`<div class="tiny" style="margin-top:4px">上週：${EX_LV[pv][0]} ${EX_LV[pv][1]}</div>`:''}</div>`; }).join('')}
+    ${(r.plan||[]).length?`<label class="f">作戰計畫，這週有做到嗎？（有做到就點一下）</label>
+    <div class="row wrap" style="gap:6px">${r.plan.map(p=>`<button class="pill ${w.p.includes(p)?'on':''}" data-a="wkPlan" data-w="${esc(p)}">${w.p.includes(p)?'✅':'⬜'} ${esc(p)}</button>`).join('')}</div>`:''}
+    ${r.gCls||r.gSch?`<p class="small" style="margin:10px 0 0;font-weight:700">別忘了目標：${r.gCls?`班排 ${r.gCls}`:''}${r.gCls&&r.gSch?'・':''}${r.gSch?`校排 ${r.gSch}`:''}</p>`:''}
+    <button class="btn red block" style="margin-top:12px" data-a="wkSave">打勾完成</button>
+    <button class="btn ghost block" style="margin-top:8px" data-a="closeModal">等一下再說</button>`;
+}
+function wkDraw(){ const sh=document.querySelector('#modal-root .sheet'); if(sh && S.wkShown){ const t=sh.scrollTop; sh.innerHTML=wkSheet(); sh.scrollTop=t; } else { openModal(wkSheet()); S.wkShown=true; } }
+async function wkSave(){
+  const w=S.wk, r=S.exams[w.id]; if (r.ch.some(s=>w.m[s]==null)) return toast('每一科都點一下熟練度');
+  const rec={...r, wk:{...(r.wk||{}), [weekStart()]:{m:w.m, p:w.p.slice(0,10), at:Date.now()}}};
+  await S.api.setExam(S.me.uid, w.id, rec); S.exams={...S.exams, [w.id]:rec};
+  const ups=w.prev ? r.ch.filter(s=>w.prev.m?.[s]!=null && w.m[s]>w.prev.m[s]) : [];
+  const allDone=(r.plan||[]).length && w.p.length===r.plan.length;
+  S.wk=null; S.wkShown=false;
+  openModal(`<div class="celebrate"><div style="font-size:3.6rem">${ups.length?'📈':allDone?'🏅':'📮'}</div><div class="big">第 ${w.n} 週打勾完成！</div>
+    <p style="font-weight:700">${ups.length?`${ups.join('、')} 比上週更熟了，進步獸正在長大！`:allDone?'作戰計畫全部做到，你是計畫之神！':'有檢查就是有在前進，下週再來看看。'}</p>
+    <button class="btn yellow block" data-a="closeModal">好</button></div>`);
+}
+function wkHistory(r){
+  const ws=Object.entries(r.wk||{}).sort(); if(!ws.length) return '';
+  return `<label class="f">每週檢查站</label><div style="overflow-x:auto"><table class="small" style="border-collapse:collapse;width:100%">
+    <tr><td></td>${ws.map((_,i)=>`<td style="text-align:center;font-weight:900">第${i+1}週</td>`).join('')}</tr>
+    ${(r.ch||[]).map(s=>`<tr><td style="padding:3px 4px">${chip(s)}</td>${ws.map(([,x])=>`<td style="text-align:center;font-size:1.2rem">${x.m?.[s]!=null?EX_LV[x.m[s]][0]:'·'}</td>`).join('')}</tr>`).join('')}
+    ${(r.plan||[]).length?`<tr><td style="padding:3px 4px;font-weight:700">計畫做到</td>${ws.map(([,x])=>`<td style="text-align:center;font-weight:900">${(x.p||[]).filter(p=>r.plan.includes(p)).length}/${r.plan.length}</td>`).join('')}</tr>`:''}
+  </table></div>`;
+}
 // ----- 朋友 -----
 // 遠征任務卡（戰友頁）
 function missionCard(W){
@@ -3314,6 +3584,7 @@ function friendRow({u,st,m}){
           ${m.botStatus&&m.botStatus.type!=='study'?`<span class="small" style="font-weight:700">${m.botStatus.ic} ${esc(m.botStatus.text)}</span>`:''}
           ${!m.bot&&isBoba()&&sleptAt(m)!=null?`<span class="small" style="font-weight:700">😴 ${hhmm(sleptAt(m))} 說要去睡覺了</span>`:''}
           ${last!=null?`<span class="small" style="display:block;font-weight:700">💤 ${last?`最後一次紀錄是 ${+last.slice(5,7)}/${+last.slice(8,10)}`:'加入後還沒有讀書紀錄'}</span>`:''}
+          ${challengeLine(m)}
           ${miniArmy(u)}${shopShelf(u)}
           <div class="stat" style="grid-template-columns:repeat(4,1fr)"><div><b>${st.todayMin}</b><span>今天(分)</span></div><div><b>${Math.round(st.week/6)/10}</b><span>本週(時)</span></div><div><b>${st.donePct}%</b><span>完成</span></div><div><b>${st.mastPct}%</b><span>熟練</span></div></div>
         </div></div></summary>
@@ -3349,6 +3620,7 @@ function viewFriends(){
   const W=missionState(realRows.map(r=>r.u),hp);
   return `
   ${W?missionCard(W):noMissionCard()}
+  ${challengeBoard(realRows.map(r=>r.u))}
   ${giftFeedHTML()}
   <div class="card">
     <div class="row between"><h2>戰友們</h2>${studyingN?`<span class="live">${studyingN} 人正在讀</span>`:''}</div>
@@ -3494,6 +3766,9 @@ function viewSettings(){
   <div class="card"><h2>我的資料</h2>
     <label class="f">暱稱（朋友看到的名字）</label><input type="text" id="sname" data-keep="sname" value="${esc(myName())}" maxlength="16">
     <button class="btn soft sm" style="margin-top:8px" data-a="saveName">儲存暱稱</button></div>
+  <div class="card"><div class="row between"><h2>📒 我的段考成績單</h2><span class="tag">🔒 只有我看得到</span></div>
+    <p class="small" style="margin:4px 0 8px">分數、排名、考爆的原因都只有你自己看得到；隊友只看得到你「下次要挑戰的科目」。</p>
+    <button class="btn soft sm" data-a="exOpen">${S.exams&&Object.keys(S.exams).length?`打開成績單（${Object.keys(S.exams).length} 張）`:'登記段考成績'}</button></div>
   <div class="card"><h2>番茄鐘</h2>
     <div class="row" style="margin-top:6px"><div class="grow"><label class="f">專心（分）</label><input type="number" id="sfocus" min="${FOCUS_MIN}" max="${FOCUS_MAX}" value="${myFocus()}"></div><div class="grow"><label class="f">休息（分）</label><input type="number" id="sbrk" min="1" max="30" value="${s.brk}"></div>${themeKey()==='boba'?'':`<div class="grow"><label class="f">每日目標（顆）</label><input type="number" id="sgoal" min="1" max="20" value="${s.goal}"></div>`}</div>
     <p class="tiny" style="margin:6px 0 0">專心時間可以設 ${FOCUS_MIN} 分鐘到 ${FOCUS_MAX/60} 小時（${FOCUS_MAX} 分鐘）。</p>
@@ -3897,7 +4172,7 @@ document.addEventListener('click', async e=>{
     case 'guestOff': confirmBox('關閉訪客參觀？已經分享出去的連結會打不開。','guestOffOk'); break;
     case 'guestOffOk': { if(!isLeader()) return; const old=S.group.guestToken; closeModal();
       await S.api.updateGroup(S.gid,{guestToken:''}); if(old) await S.api.delGuest(old).catch(()=>{}); toast('訪客參觀已關閉'); break; }
-    case 'closeModal': closeModal(); if (isBoba()) setTimeout(()=>{ checkBotJoin(); checkIncoming(); checkReplies(); checkSleepNote(); },900); break;
+    case 'closeModal': closeModal(); S.ex=null; S.exShown=false; S.wk=null; S.wkShown=false; if (isBoba()) setTimeout(()=>{ checkBotJoin(); checkIncoming(); checkReplies(); checkSleepNote(); },900); break;
     case 'oathGo': { if(el.disabled) return; const p=S.oathPending; S.oathPending=null; lsSet(oathKey(),Date.now()); closeModal(); toast(`${oathGod().name}收到了，開始專心！`); if(p) await startFocus(p.subject,p.taskId); break; }
     case 'pluckNew': await pluckAndShow('newest', el.dataset.task||''); break;
     case 'pluck': await pluckAndShow('oldest'); break;
@@ -3905,6 +4180,30 @@ document.addEventListener('click', async e=>{
     case 'openGift': openGift(id, el.dataset.task||''); break;
     case 'subjEdit': if(!isLeader()) return toast('只有團長可以修改科目'); openSubjEdit(el.dataset.v); break;
     case 'charNew': openCharDesigner(); break;
+    case 'exOpen': if(!S.exams){ await loadExams(true); if(!S.exams) return toast('成績單讀取失敗，等一下再試'); } exOpen(); break;
+    case 'exLater': lsSet(exKey(), 1); render(); break;
+    case 'exClose': S.ex=null; S.exShown=false; closeModal(); break;
+    case 'exView': exReport(el.dataset.v); break;
+    case 'exEdit': { const r=S.exams?.[el.dataset.v]; if(!r) break; closeModal(); S.ex=exBlank(r.term, r.exam); exDraw(); break; }
+    case 'exNew': closeModal(); S.ex=exBlank(exTerm(), exGuess()); exDraw(); break;
+    case 'exExam': { const v=el.dataset.v; if((S.exams||{})[exId(S.ex.term,v)]) S.ex=exBlank(S.ex.term, v); else { S.ex.exam=v; S.ex.edit=false; } exDraw(); break; }
+    case 'exAddSub': if(S.ex.subs.length>=20) return toast('科目太多了吧！'); S.ex.subs.push({n:'',s:'',v:'',why:[]}); exDraw(); break;
+    case 'exDelSub': S.ex.subs.splice(+el.dataset.v,1); exDraw(); break;
+    case 'exVibe': { const [i,v]=el.dataset.v.split(':'), s=S.ex.subs[+i], good=x=>x==='god'||x==='ok'; if(good(s.v)!==good(v)) s.why=[]; s.v=v; exDraw(); break; }
+    case 'exWhy': { const s=S.ex.subs[+el.dataset.v], w=el.dataset.w; s.why=s.why.includes(w)?s.why.filter(x=>x!==w):[...s.why,w]; exDraw(); break; }
+    case 'exMood': S.ex.mood=S.ex.mood===el.dataset.w?'':el.dataset.w; exDraw(); break;
+    case 'exGoal': { const [k,v]=el.dataset.v.split(':'); S.ex[k]=v; exDraw(); break; }
+    case 'exCh': { const w=el.dataset.w, c=S.ex.ch; if(c.includes(w)) S.ex.ch=c.filter(x=>x!==w); else if(c.length>=EX_CH_MAX) return toast(`最多挑 ${EX_CH_MAX} 科，貪多嚼不爛`); else c.push(w); exDraw(); break; }
+    case 'exPlan': { const w=el.dataset.w, p=S.ex.plan; S.ex.plan=p.includes(w)?p.filter(x=>x!==w):[...p,w]; exDraw(); break; }
+    case 'exStep': { const n=+el.dataset.v; if(n>S.ex.step){ const e=exCheck(S.ex.step); if(e) return toast(e); }
+      if(n===3 && !S.ex.ch.length) S.ex.ch=S.ex.subs.filter(s=>s.n&&s.v==='boom').map(s=>s.n).slice(0,EX_CH_MAX);
+      S.ex.step=n; exDraw(); const sh=document.querySelector('#modal-root .sheet'); if(sh) sh.scrollTop=0; break; }
+    case 'exSave': el.disabled=true; try { await exSave(); } finally { el.disabled=false; } break;
+    case 'wkOpen': if(!S.exams) await loadExams(true); wkOpen(); break;
+    case 'wkLater': lsSet(exWkKey(), 1); render(); break;
+    case 'wkLv': S.wk.m[el.dataset.w]=+el.dataset.v; wkDraw(); break;
+    case 'wkPlan': { const w=el.dataset.w, p=S.wk.p; S.wk.p=p.includes(w)?p.filter(x=>x!==w):[...p,w]; wkDraw(); break; }
+    case 'wkSave': el.disabled=true; try { await wkSave(); } finally { el.disabled=false; } break;
     case 'noCharLater': lsSet(noCharKey(), ymd()); render(); break;
     case 'cdColor': S.draft.color=el.dataset.v; refreshDraft(); break;
     case 'cdAcc': S.draft.acc=el.dataset.v; refreshDraft(); break;
@@ -4086,8 +4385,17 @@ document.addEventListener('input', e=>{
   if (!S.draft) return; const id=e.target.id;
   if (id==='cd_name') S.draft.name=e.target.value; if (id==='cd_skill') S.draft.skill=e.target.value; if (id==='cd_quote') S.draft.quote=e.target.value;
 });
+// 段考成績單：輸入框同步到草稿
+function exInput(el){ if(!S.ex || !el.dataset.ex) return false; const ks=el.dataset.ex.split('.');
+  if (ks[0]==='sub') { const s=S.ex.subs[+ks[1]]; if(!s) return true;
+    if (ks[2]==='sel') { if(el.value==='__custom'){ s.custom=true; s.n=''; } else { s.custom=false; s.n=el.value; } exDraw(); }
+    else s[ks[2]]=el.value; }
+  else S.ex[ks[0]]=el.value;
+  return true; }
+document.addEventListener('input', e=>{ if(e.target.dataset?.ex && e.target.tagName!=='SELECT') exInput(e.target); });
 document.addEventListener('change', e=>{
   const el=e.target;
+  if (el.dataset?.ex && el.tagName==='SELECT') { exInput(el); return; }
   if (el.dataset.a==='showdone'){ S.taskShowDone=el.checked; render(); }
   if (el.id==='ttask'){ const t=S.tasks.find(x=>x.id===el.value); if(t){ const s=$('#tsubj'); if(s) s.value=t.subject; } }
 });

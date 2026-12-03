@@ -37,6 +37,18 @@ service cloud.firestore {
       allow read, write: if signedIn() && me() == uid;
     }
 
+    // 段考成績單（分數、排名、考爆原因、每週檢查站）：只有本人讀得到、寫得到，團長和隊友都讀不到。
+    // 隊友只看得到「下次要挑戰的科目」，那個另外寫在讀書社的 members/{uid}.challenge。
+    match /users/{uid}/exams/{eid} {
+      allow read, delete: if signedIn() && me() == uid;
+      allow create, update: if signedIn() && me() == uid
+        && eid.size() <= 20
+        && request.resource.data.keys().hasOnly(['term','exam','subs','cls','sch','mood','gCls','gSch','ch','plan','note','at','wk'])
+        && request.resource.data.subs is list && request.resource.data.subs.size() <= 20
+        && request.resource.data.ch is list && request.resource.data.ch.size() <= 3
+        && request.resource.data.note is string && request.resource.data.note.size() <= 40;
+    }
+
     // 訪客參觀：只放全團合計（沒有任何人的名字），知道連結的人不用登入就能看
     match /guests/{token} {
       allow get: if true;
