@@ -904,6 +904,12 @@ function weekendCard(){
 }
 // 班級新鮮事的選項：題目本身的 poll ＋ 今天大家自己新增的選項（存在新增的人的成員資料 poll.t），扣掉團長刪掉的。
 // 成員資料 poll：選題目的選項存 {d,id,v}，選（或新增）同學的選項存 {d,id,t,at}。團長刪掉的選項存在團長自己的成員資料 newsHide {d,id,t:[...]}。
+// 注意：Firestore 的 merge 寫入會把 poll 裡面的欄位「合併」而不是整個換掉，所以以前新增過答案的人，poll.t 會一直留著。
+// 寫入時一定要把另一種欄位蓋掉（選題目選項時 t:null、新增答案時 v:-1）；讀的時候也只認「當天新增」的 t（at 跟 d 同一天）。
+function newsPick(p){
+  if (typeof p.t==='string' && p.at && ymd(new Date(p.at))===p.d) return {t:newsText(p.t)};
+  return {v:typeof p.v==='number'?p.v:-1};
+}
 const NEWS_ADD_MAX = 12;
 const newsText = t => String(t||'').replace(/\s+/g,' ').trim().slice(0,NEWS_ADD_MAX);
 function newsHidden(nw,d=ymd()){
@@ -915,14 +921,16 @@ function newsPollState(nw,d=ymd()){
   opts.forEach(o=>byText[o.text]=o);
   const picks=[]; // [uid, 新增的選項文字, 時間]
   Object.entries(S.members||{}).forEach(([u,m])=>{ const p=m.poll; if(!p||p.d!==d||p.id!==nw.id) return;
-    if (typeof p.t==='string') { const t=newsText(p.t); if(t&&!hid.has(t)) picks.push([u,t,p.at||0]); }
-    else if (p.v>=0&&p.v<opts.length) { opts[p.v].n++; } });
+    const k=newsPick(p);
+    if (k.t!==undefined) { if(k.t&&!hid.has(k.t)) picks.push([u,k.t,p.at||0]); }
+    else if (k.v>=0&&k.v<opts.length) { opts[k.v].n++; } });
   picks.filter(x=>x[1]).sort((a,b)=>a[2]-b[2]).forEach(([,t])=>{ if(!byText[t]) opts.push(byText[t]={text:t,n:0,add:true}); });
   picks.forEach(([,t])=>{ byText[t].n++; });
   const p=(S.members[S.me.uid]||{}).poll; let mine=-1, lost=false;
   if (p&&p.d===d&&p.id===nw.id) {
-    if (typeof p.t==='string') { const t=newsText(p.t); if(hid.has(t)) lost=true; else mine=opts.indexOf(byText[t]); }
-    else if (p.v>=0&&p.v<(nw.poll||[]).length) mine=p.v;
+    const k=newsPick(p);
+    if (k.t!==undefined) { if(hid.has(k.t)) lost=true; else mine=opts.indexOf(byText[k.t]); }
+    else if (k.v>=0&&k.v<(nw.poll||[]).length) mine=k.v;
   }
   return {opts, mine, lost, tot:opts.reduce((a,o)=>a+o.n,0)};
 }
@@ -4252,7 +4260,7 @@ document.addEventListener('click', async e=>{
         if (newsHidden(nw).has(t)) return toast('這個答案被團長刪掉了，換一個吧');
         o=st.opts.find(x=>x.text===t)||{text:t,add:true}; }
       if (!o) break;
-      S._voted=key; const rec=o.add?{d:ymd(),id:nw.id,t:o.text,at:Date.now()}:{d:ymd(),id:nw.id,v:o.v};
+      S._voted=key; const rec=o.add?{d:ymd(),id:nw.id,t:o.text,at:Date.now(),v:-1}:{d:ymd(),id:nw.id,v:o.v,t:null,at:null};
       try { await S.api.setMember(S.gid,S.me.uid,{poll:rec}); } catch(e) { S._voted=null; throw e; }
       if (a==='newsAdd') { const i=$('#newsAdd'); if(i) i.value=''; } break; }
     case 'newsHide': { if(!isLeader()) return toast('只有團長可以刪除選項'); const nw=newsOf(); const o=nw&&newsPollState(nw).opts[+el.dataset.v]; if(!o?.add) break;
