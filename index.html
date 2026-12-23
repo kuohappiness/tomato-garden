@@ -476,7 +476,7 @@ const SHOP = [
   {id:'toilet',   p:100, ic:'🚽', name:'黃金馬桶',           d:'全社最貴的椅子。坐上去會想讀書（沒有人真的試過）。'},
   {id:'durian',   p:100, ic:'🪖', name:'榴槤安全帽', acc:'durian', d:'全世界最硬也最臭的安全帽，段考魔王聞到會自己逃走。'},
 ];
-const SHOP_ACC = SHOP.filter(x=>x.acc).map(x=>x.acc);
+const SHOP_ACC = [...SHOP.filter(x=>x.acc).map(x=>x.acc), 'xmashat'];   // xmashat：拆驚喜集滿 5 格送的，不在兌換所賣
 // 珍奶星球的兌換所（珍珠兌換所）從 BOBA_SHOP_FROM 這天開（改成 '' 就先不開）
 const BOBA_SHOP_FROM = '2026-12-01';
 const shopOn = () => themeKey()!=='boba' || (!!BOBA_SHOP_FROM && ymd()>=BOBA_SHOP_FROM);
@@ -533,6 +533,8 @@ const ACC = {
   tie:k=>`<path d="M45 96l5-6 5 6-5 15z" fill="${k}"/><rect x="74" y="78" width="20" height="9" rx="3" fill="#8b5e3c" stroke="${k}" stroke-width="2.5" transform="rotate(-30 84 82)"/>`,
   volleyball:k=>`<g transform="translate(84 99) rotate(-15)"><circle r="12" fill="#fff" stroke="${k}" stroke-width="3.4"/><path d="M-11.5-4q8 1 12-8q4 9 11 11" fill="#ffd23f" stroke="${k}" stroke-width="2.4" stroke-linejoin="round"/><path d="M-6 11q-2-9 7-14q2 8 10 9" fill="#3b8cff" stroke="${k}" stroke-width="2.4" stroke-linejoin="round"/></g>`,
   frisbee:k=>`<g transform="rotate(-18 17 40)"><ellipse cx="17" cy="40" rx="15" ry="6" fill="#ff7aa2" stroke="${k}" stroke-width="3"/><ellipse cx="17" cy="38.5" rx="8.5" ry="2.8" fill="none" stroke="${k}" stroke-width="2"/><path d="M8 37q4-2 8-2" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/></g><path d="M35 30q6-2 10 1M35 36q5 0 9 3" stroke="${k}" stroke-width="2" stroke-linecap="round" fill="none"/>`,
+  // ----- 聖誕到跨年拆驚喜，集滿 5 格才有的配件 -----
+  xmashat:k=>`<path d="M25 45q4-27 31-28q22 0 30 21q-12-7-17-2l5 9z" fill="#e23b2e" stroke="${k}" stroke-width="3.2" stroke-linejoin="round"/><circle cx="87" cy="41" r="7" fill="#fff" stroke="${k}" stroke-width="3"/><rect x="19" y="40" width="60" height="12" rx="6" fill="#fff" stroke="${k}" stroke-width="3.2"/><text x="49" y="37" text-anchor="middle" font-size="14" font-weight="900" fill="#ffd23f" stroke="${k}" stroke-width="2.4" paint-order="stroke">67</text>`,
   // ----- 番茄兌換所才換得到的配件 -----
   mustache:k=>`<path d="M50 78q-6-6-14-3q-8 3-14-3q2 9 12 10q10 1 16-4q6 5 16 4q10-1 12-10q-6 6-14 3q-8-3-14 3z" fill="${k}" stroke="${k}" stroke-width="1.5" stroke-linejoin="round"/>`,
   plunger:k=>`<g transform="rotate(-22 38 44)"><path d="M38 30V12" stroke="#c98a4a" stroke-width="5" stroke-linecap="round"/><path d="M38 30V12" stroke="${k}" stroke-width="1.4" opacity=".35"/><path d="M23 45q0-16 15-16t15 16z" fill="#4b4b57" stroke="${k}" stroke-width="3" stroke-linejoin="round"/><path d="M21 45h34" stroke="${k}" stroke-width="3.5" stroke-linecap="round"/><path d="M29 38q3-4 8-5" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7" fill="none"/></g>`,
@@ -624,6 +626,16 @@ const GIFTS = [
   {id:'horn',drop:4,cat:'odd',ic:'📯',name:'只會「噗」的喇叭',rar:'普通',w:7,d:'不管怎麼吹都只會「噗～」，全班都轉過來看你。'},
   {id:'letter3c',drop:5,cat:'odd',ic:'📨',name:'3號的最後一封信',rar:'稀有',w:2,d:'「其實……我是4號。對不起騙了你這麼久。」'},
   {id:'ufo',drop:5,cat:'love',ic:'🛸',name:'迷你飛碟',rar:'稀有',w:2,d:'火星人忘在操場的。上面有一顆紅色按鈕，不要按。'},
+  // 聖誕跨年拆驚喜（ADV）的九個限定寶物，只能從拆格子拿到，也可以送人
+  {id:'adv1',ev:1,adv:1,cat:'odd',ic:'🎄',name:'只剩一根葉子的聖誕樹',rar:'稀有',w:0,d:'那一根葉子很努力，請為它鼓掌。'},
+  {id:'adv2',ev:1,adv:1,cat:'gross',ic:'🧦',name:'聖誕老公公的左襪',rar:'稀有',w:0,d:'還溫溫的。右襪正在被追查中。'},
+  {id:'adv3',ev:1,adv:1,cat:'odd',ic:'🎁',name:'包了十層的空盒子',rar:'稀有',w:0,d:'拆到最後，裡面是一張紙條：「再接再厲。」'},
+  {id:'adv4',ev:1,adv:1,cat:'love',ic:'🍪',name:'薑餅人的考前筆記',rar:'稀有',w:0,d:'重點都在頭上，頭已經被咬掉了。'},
+  {id:'adv5',ev:1,adv:1,cat:'odd',ic:'⛄',name:'住冰箱的雪人',rar:'稀有',w:0,d:'每次開冰箱都會說：「門關起來，謝謝。」'},
+  {id:'adv6',ev:1,adv:1,cat:'love',ic:'🔔',name:'只在下課響的鈴鐺',rar:'稀有',w:0,d:'上課的時候怎麼搖都沒有聲音。'},
+  {id:'adv7',ev:1,adv:1,cat:'gross',ic:'🍲',name:'跨年火鍋的最後一口湯',rar:'稀有',w:0,d:'所有料的味道都在裡面，包括不該放的。'},
+  {id:'adv8',ev:1,adv:1,cat:'odd',ic:'🎆',name:'慢了一年的煙火',rar:'稀有',w:0,d:'去年點的，今年剛好準時。'},
+  {id:'adv9',ev:1,adv:1,cat:'love',ic:'🌅',name:'罐裝 2027 第一道日出',rar:'稀有',w:0,d:'睡過頭的人也看得到，請保持罐口朝東。'},
   {id:'onigiri',drop:5,cat:'gross',ic:'🍙',name:'海苔碎掉的飯糰',rar:'普通',w:7,d:'三角飯糰的包裝又拆失敗了，海苔全部碎在袋子裡。'},
 ];
 // 新寶物開放時間（台灣時間）：第 1 批 11/27 16:00，之後每天 0:00 開一批，到 12/1 全部開完
@@ -963,7 +975,7 @@ function newsCard(){
 }
 
 // ====================== 珍珠夥伴（只在珍奶星球讀書社出現的虛擬夥伴） ======================
-// 讀書社裡還沒有真的夥伴，先請 9 位虛擬夥伴在 11/22～12/1 陸續加入，陪大家讀書、送禮、一起早睡。
+// 讀書社裡還沒有真的夥伴，先請 9 位虛擬夥伴在 11/22～12/1 陸續加入（聖誕跨年再多 3 位神秘人），陪大家讀書、送禮、一起早睡。
 // 夥伴的動態全部在每個人的手機上算出來（同一時間大家看到的一樣），不會寫進資料庫；
 // 你給夥伴的回應存在自己的成員資料 botg 欄位。
 //   BOT_UNTIL 之前：平日下午 4 點～晚上 8:30、假日早上 8 點起輪流讀書（顆數跟著真的社員走，見 botCount），也會送禮、每週設計新角色
@@ -1079,7 +1091,47 @@ const BOTS = [
    chars:[{name:'飛碟丸',color:'#7cc95a',acc:'shades',skill:'會在杯子裡轉圈飛',quote:'嗶嗶，降落了'},
           {name:'觸角珍珠',color:'#9bd12f',acc:'leaf',skill:'觸角可以收到訊號（收不到答案）',quote:'訊號不好，再讀一次'},
           {name:'地球研究員',color:'#18b3a3',acc:'glasses',skill:'把地球的一切都記在筆記本',quote:'珍珠，有趣'}]},
+  // 聖誕跨年的三位神秘人：名字和圖示先遮起來，到 reveal 才公布真面目；last 是最後一天，隔天就離開（送過的禮物、設計的角色都留著）
+  {id:'mysdeer', mask:{name:'神秘紅鼻人',ic:'🕵️'}, real:{name:'怕冷的麋鹿',ic:'🦌'}, color:'#ffc9c2', join:'2026-12-24', jt:'16:10', last:'2027-01-03', reveal:'2026-12-28',
+   intro:'噓……不要問我是誰。我只能說：我的鼻子很紅，而且最近腳不冷了。',
+   unmask:'被發現了……對，我就是怕冷的麋鹿！襪子的事我很抱歉，可是真的好暖喔。',
+   say:{study:['偷偷讀{s}，鼻子一直發紅光','讀{s}，桌子底下傳來「叩叩叩」的蹄聲','用紅鼻子當檯燈讀{s}'],
+        sport:['在屋頂上練習跑步，說是「工作需要」','在公園拉一台空的雪橇跑圈圈'], fun:['在襪子店門口看了一個小時'],
+        bath:['去洗澡了，門口擺著四隻鞋子','洗澡中，只有鼻子露在水面上發光'], sleep:['睡著了，腳上好像穿著條紋襪','睡覺了，鼻子的紅光還亮著'],
+        gift:['神秘禮物，不要問我從哪個煙囪拿的','送你，記得把襪子收好','叩叩，禮物放門口了'],
+        back:['收到！鼻子亮了三下','謝謝你，今晚的腳特別暖','叩叩叩（這是謝謝的意思）'],
+        got:{love:['{g}！我的鼻子亮到整條街都看得到','謝謝你！可以掛在我的……沒事，掛在牆上'],gross:['{g}？我的紅鼻子聞到了，非常清楚','我把{g}放進別人的襪子裡了'],odd:['{g}可以套在腳上嗎？','我把{g}掛在頭上，剛剛好有地方掛']}},
+   chars:[{name:'紅鼻子珍珠',color:'#ff4b3e',acc:'star',skill:'停電的時候可以當檯燈',quote:'前面的路我來照！'},
+          {name:'條紋襪丸',color:'#ff7aa2',acc:'band',skill:'一次要穿四隻襪子',quote:'腳暖了，書就讀得下去'}]},
+  {id:'mysstar', mask:{name:'神秘發光人',ic:'👤'}, real:{name:'離家出走的樹頂星星',ic:'🌠'}, color:'#fff0a8', join:'2026-12-25', jt:'09:00', last:'2027-01-03', reveal:'2026-12-31',
+   intro:'大家好，請戴墨鏡再看我。我以前的工作站得很高，每年只上班一個月。',
+   unmask:'我就是從聖誕樹頂飛走的那顆星星！站太高看不到大家讀書，所以下來陪你們。',
+   say:{study:['讀{s}，整個房間亮到不用開燈','讀{s}讀到閃了一下','一邊讀{s}一邊聽別人許願'],
+        sport:['咻～一下就跑完操場了','在練習站在很高的地方不要怕'], fun:['去看夜景，結果大家都在看他'],
+        bath:['去洗澡了，泡泡都在發光','洗澡中，洗完又更亮了'], sleep:['睡覺了，自己把自己關燈','睡著了，偶爾還會閃一下'],
+        gift:['這個會發光（可能要等一下）','送你，順便幫你許了一個考試的願','從很高的地方帶下來的'],
+        back:['收到！閃三下表示很開心','你的願望我聽到了','亮晶晶的回覆，謝謝'],
+        got:{love:['{g}！我開心到變成兩倍亮','謝謝你！這個願望我一定幫你記得'],gross:['{g}……我決定先關燈，看不到就沒事','我把{g}照得好清楚，後悔了'],odd:['{g}放在樹頂應該也不錯？','我對著{g}許願，它沒有反應']}},
+   chars:[{name:'樹頂亮亮',color:'#ffd23f',acc:'star',skill:'站得越高，讀得越清楚',quote:'抬頭就看得到我'},
+          {name:'許願流星丸',color:'#7ad0ff',acc:'note',skill:'飛過去的時候可以許一個願',quote:'快許願！三、二、一！'}]},
+  {id:'mysnian', mask:{name:'神秘怕吵人',ic:'🥷'}, real:{name:'練跨欄的年獸',ic:'🐲'}, color:'#c9f0c0', join:'2026-12-26', jt:'09:00', last:'2027-01-03', reveal:'2027-01-01',
+   intro:'你好。我一年只出門一次。請問這裡……會放鞭炮嗎？不會的話，我想坐角落那個位子。',
+   unmask:'新年快樂！我是年獸！我本來要嚇人的，可是大家都在讀書，我只好也讀了一下。',
+   say:{study:['戴著耳塞讀{s}','讀{s}，翻頁聲太大把自己嚇一跳','躲在角落讀{s}，很認真'],
+        sport:['在操場練習跨欄，跨過去三個','聽到氣球破掉，跑了 67 公尺'], fun:['在超市看到紅色的東西就繞路走'],
+        bath:['去洗澡了，毛很多要洗很久','洗澡中，吹風機太吵，決定自然乾'], sleep:['睡覺了，戴著耳塞','睡著了，打呼聲比鞭炮還大'],
+        gift:['小聲送你一個禮物','送你，打開的時候請不要尖叫','這不是紅包，紅色我會怕'],
+        back:['收到……（很小聲地歡呼）','謝謝你沒有用鞭炮回我','我開心到跨過一張椅子'],
+        got:{love:['{g}！我第一次收到禮物，平常大家都丟鞭炮','謝謝你……我沒有哭，是毛跑進眼睛'],gross:['{g}？我可是傳說中的怪……我是說，我不怕','這個比鞭炮還可怕'],odd:['{g}會爆炸嗎？不會？那我收下','我試著跨過{g}，成功了']}},
+   chars:[{name:'跨欄珍珠',color:'#7cc95a',acc:'flag',skill:'看到什麼都想跳過去',quote:'跨年就是要跨欄！'},
+          {name:'耳塞丸',color:'#b58cd9',acc:'heart',skill:'再吵的地方都能專心',quote:'你說什麼？我聽不到'}]},
 ];
+// 神秘人的名字和圖示：公布日早上 8 點以前顯示遮住的版本
+const botRevealed = (b, now=Date.now()) => !b.mask || now>=atMin(b.reveal, 8*60);
+BOTS.filter(b=>b.mask).forEach(b=>['name','ic'].forEach(k=>Object.defineProperty(b,k,{enumerable:true, get(){ return (botRevealed(b)?b.real:b.mask)[k]; }})));
+// 國定假日：夥伴照假日的時間讀書
+const HOLIDAYS = ['2026-12-25','2027-01-01'];
+const isOffDay = d => [0,6].includes(parseYmd(d).getDay()) || HOLIDAYS.includes(d);
 const isBoba = () => !!S.group && themeKey()==='boba' && !S.guest;
 const hmin = s => { const [h,m]=s.split(':').map(Number); return h*60+m; };
 const atMin = (d, min) => parseYmd(d).getTime() + min*60000;   // 某一天的某分鐘（手機時間，台灣）
@@ -1090,7 +1142,8 @@ const botUid = b => 'bot_'+b.id;
 const botOf = uid => BOTS.find(b=>botUid(b)===uid);
 const botJoinTs = b => atMin(b.join, hmin(b.jt));
 const botJoined = (b, now=Date.now()) => botJoinTs(b)<=now;
-const joinedBots = (now=Date.now()) => BOTS.filter(b=>botJoined(b,now));
+const metBots = (now=Date.now()) => BOTS.filter(b=>botJoined(b,now));            // 來過的（包括已經離開的）
+const joinedBots = (now=Date.now()) => metBots(now).filter(b=>!b.last || ymd(new Date(now))<=b.last);   // 現在還在的
 const botSay = (b, type) => (b.say||{})[type] || BOT_GENERIC[type];
 function botSubjects(){ const l=subjNames().filter(n=>n!=='其他' && n!==SPORT.name); return l.length?l:['國語']; }
 // ---- 夥伴每天讀幾顆：跟著真的社員的進度走（不會差太多） ----
@@ -1136,8 +1189,8 @@ function botTally(b, d){
   let out;
   for (; x<=d; x=addDays(x,1)) {
     let n=0;
-    if (x<BOT_UNTIL) {
-      const r=rng(hash('botpace'+b.id+x)), pr=rng(hash('botpersona'+b.id)), wkend=[0,6].includes(parseYmd(x).getDay());
+    if (x<BOT_UNTIL && !(b.last && x>b.last)) {
+      const r=rng(hash('botpace'+b.id+x)), pr=rng(hash('botpersona'+b.id)), wkend=isOffDay(x);
       const persona=0.8+pr()*0.4;        // 0.8～1.2：個性
       const lag=persona*botRefCum(x) - before;   // 正的＝落後
       const want = Math.max(0, botPace(x)*persona*(0.6+r()*0.8) + Math.max(-BOT_CATCH, Math.min(BOT_CATCH, lag*0.2)));
@@ -1151,8 +1204,9 @@ function botTally(b, d){
 // 平日：下午 4 點～晚上 8:30 輪流讀書；假日：早上 8 點～晚上 8:30，中間會運動、出去玩、吃飯
 const _botDay = new Map();
 function botDay(b, d){
+  if (b.last && d>b.last) return [];
   const raw=S.rawMembers||{}, key=b.id+d, c=_botDay.get(key); if (c && c.src===raw) return c.acts;
-  const r=rng(hash('botday'+b.id+d)), acts=[], dow=parseYmd(d).getDay(), wkend=dow===0||dow===6, join=botJoinTs(b);
+  const r=rng(hash('botday'+b.id+d)), acts=[], wkend=isOffDay(d), join=botJoinTs(b);
   const bi=BOTS.indexOf(b), dseed=hash('botsub'+d)%97;
   const add=(type,s,e,extra={})=>{ const st=atMin(d,s); if (st>=join) acts.push({type, start:st, end:atMin(d,e), ...extra}); };
   if (d < BOT_UNTIL) {
@@ -1215,9 +1269,9 @@ function botSends(now){
   const out=[], me=S.me?.uid; if (!me) return out;
   const mine=(S.rawMembers?.[me]||{}).botg||{}, today=ymd(new Date(now));
   const pool=GIFTS.filter(g=>giftable(g) && g.w>0 && !g.ev);
-  joinedBots(now).forEach(b=>{
+  metBots(now).forEach(b=>{
     const r=rng(hash('botgift'+b.id)); const welcome=b.join>=BOT_GIFT2_FROM; let d=welcome?b.join:addDays(b.join, 1+Math.floor(r()*2)), first=welcome;
-    while (d < BOT_UNTIL && d <= today) {
+    while (d < BOT_UNTIL && d <= today && !(b.last && d>b.last)) {
       const rr=rng(hash('botgift'+b.id+d)), dow=parseYmd(d).getDay(), wk=dow===0||dow===6;
       const ts=first ? botJoinTs(b)+(40+Math.floor(rr()*60))*60000 : atMin(d, wk ? 9*60+Math.floor(rr()*8*60) : 19*60+Math.floor(rr()*100));
       const item=weightedGift(rr,pool.filter(g=>giftOpen(g,ts))), msg=(first?'見面禮！':'')+pick(rr,botSay(b,'gift'));
@@ -1266,8 +1320,8 @@ async function sendToBot(b, item, msg){
 // 夥伴每週一早上 8 點設計一個新角色（加入那週是加入後 5 分鐘）
 function botChars(now){
   const out=[];
-  joinedBots(now).forEach(b=>{
-    for (let wk=mondayOf(b.join), i=0; wk<BOT_UNTIL; wk=addDays(wk,7), i++) {
+  metBots(now).forEach(b=>{
+    for (let wk=mondayOf(b.join), i=0; wk<BOT_UNTIL && !(b.last && wk>b.last); wk=addDays(wk,7), i++) {
       const ts=Math.max(botJoinTs(b)+5*60000, atMin(wk,8*60)); if (ts>now) break;
       const C=b.chars, base=C[i%C.length], gen=Math.floor(i/C.length), r=rng(hash('botchar'+b.id+wk));
       out.push({id:`${botUid(b)}_${wk}`, bot:b.id, by:botUid(b), name:base.name+(gen?['','二號','三號','四號'][gen]||'Jr.':''),
@@ -1279,7 +1333,7 @@ function botChars(now){
 // 每次畫畫面前：把夥伴併進成員、禮物、角色（不是珍奶星球就只用真的資料）
 function botSync(){
   const raw=S.rawMembers||{}, on=isBoba(), now=Date.now();
-  S.members = on ? {...raw, ...Object.fromEntries(joinedBots(now).map(b=>[botUid(b), botMember(b,now)]))} : raw;
+  S.members = on ? {...raw, ...Object.fromEntries(metBots(now).map(b=>[botUid(b), botMember(b,now)]))} : raw;
   S.sends = on ? [...(S.rawSends||[]), ...botSends(now), ...botGots(now)] : (S.rawSends||[]);
   S.chars = on ? [...(S.rawChars||[]), ...botChars(now)] : (S.rawChars||[]);
 }
@@ -1303,10 +1357,18 @@ const botJoinKey = () => `tg-botjoin:${S.me?.uid}:${S.gid}`;
 function checkBotJoin(){
   if (!isBoba() || !S.me || !S.gid || S.loading || !dailyReady() || (S.timer&&S.timer.mode==='focus') || $('#modal-root').innerHTML) return;
   const seen=[].concat(lsGet(botJoinKey(),[])||[]), fresh=joinedBots().filter(b=>!seen.includes(b.id));
-  if (!fresh.length) return;
-  lsSet(botJoinKey(), [...seen, ...fresh.map(b=>b.id)]);
+  if (!fresh.length) {
+    // 神秘人公布真面目：看過他加入的人，公布後第一次打開時跳出來
+    const un=joinedBots().filter(b=>b.mask && botRevealed(b) && !seen.includes(b.id+'!')); if (!un.length) return;
+    lsSet(botJoinKey(), [...seen, ...un.map(b=>b.id+'!')]);
+    return openModal(`<div class="celebrate"><div class="big">神秘人的真面目！</div></div>
+      ${un.map(b=>`<div class="row" style="border-top:2px dashed #d8cfb8;padding:10px 0;gap:10px;align-items:flex-start">${botAvatar(b,'lg')}<span class="grow"><b>${b.mask.ic} ${esc(b.mask.name)} → ${esc(b.name)}</b><br><span class="small">「${esc(b.unmask)}」</span></span></div>`).join('')}
+      <button class="btn red block" style="margin-top:10px" data-a="closeModal">原來是你！</button>`);
+  }
+  lsSet(botJoinKey(), [...seen, ...fresh.flatMap(b=>b.mask&&botRevealed(b)?[b.id,b.id+'!']:[b.id])]);
   openModal(`<h2>🎉 ${fresh.length>1?`${fresh.length} 位新夥伴`:esc(fresh[0].name)}加入珍奶星球了！</h2>
     ${fresh.map(b=>`<div class="row" style="border-top:2px dashed #d8cfb8;padding:10px 0;gap:10px;align-items:flex-start">${botAvatar(b,'lg')}<span class="grow"><b>${esc(b.name)}</b><br><span class="small">「${esc(b.intro)}」</span></span></div>`).join('')}
+    ${fresh.some(b=>!botRevealed(b))?'<p class="small" style="margin:6px 0 0;font-weight:700">🔍 神秘人是誰？從他們的動態找線索，過幾天會公布答案。他們只待到 1/3。</p>':''}
     <p class="tiny" style="margin:6px 0 0">珍珠夥伴是陪你一起讀書的虛擬角色。平日下午 4 點、假日早上 8 點以後會輪流讀不同科目，晚上 8:30 就會準備去睡覺。</p>
     <button class="btn red block" style="margin-top:10px" data-a="closeModal">歡迎！一起讀書</button>`);
 }
@@ -1321,7 +1383,7 @@ function botCard(){
   const off=rows.filter(x=>!x.a);
   // 今天讀完的（最新的在上面，最多 4 筆）
   const done=list.flatMap(b=>botDay(b,today).filter(a=>a.type==='study'&&a.end<=now).map(a=>({b, a:botAct(b,a)}))).sort((x,y)=>y.a.end-x.a.end).slice(0,4);
-  const mins=minOf(now), wk=isWeekend();
+  const mins=minOf(now), wk=isOffDay(today);
   const quiet = mins<(wk?8*60:16*60) ? (wk?'假日早上 8 點以後，夥伴們會陸續出現。':'平日下午 4 點以後，夥伴們會陸續上線讀書。') : '';
   const cnt = (n,p) => `<span class="tiny" style="white-space:nowrap">今天 ${n} 顆・共 ${p} 🧋</span>`;
   return `<div class="card"><div class="row between"><h2>🧋 珍珠夥伴動態</h2><span class="small" style="font-weight:700">${list.length} 位夥伴</span></div>
@@ -2923,7 +2985,9 @@ function viewToday(){
       <div class="row" style="justify-content:center;margin-top:10px"><button class="btn soft" data-a="skipbreak">休息夠了</button></div>`;
   }
   const row = x => taskRow(x,{play:!t});
+  const partyTop=partySoon();
   return `
+  ${partyTop?partyCard():''}
   ${sleepCard()}
   ${!t?weeklyCard():''}
   ${!t?examCard():''}
@@ -2935,6 +2999,8 @@ function viewToday(){
     : `<div class="small" style="margin-top:12px;font-weight:700">今日目標 ${Math.min(st.todayTom,goal)}／${goal} ${TH().cnt}・已讀 ${fmtMin(st.todayMin)}</div>
     <div class="goal">${Array.from({length:Math.max(goal,st.todayTom)},(_,i)=>`<span>${tomatoIcon(i<st.todayTom)}</span>`).join('')}</div>`}
   </div>
+  ${advCard()}
+  ${partyTop?'':partyCard()}
   ${botCard()}
   ${weekendCard()}
   ${newsCard()}
@@ -2998,6 +3064,82 @@ function sessionArmy(){ const per={}; return S.sessions.filter(s=>s.tomato).sort
 // 珍奶星球：加上早睡的月亮珍珠、拿掉被瞌睡蟲偷走的（raw=true 時保留被偷的，給寶物箱和點開角色用）
 function armyLedger(){ const a=sessionArmy(); return themeKey()==='boba' ? sleepLedger(a, S.members[S.me?.uid]) : {army:a, ev:[]}; }
 function myArmy(raw=false){ const a=armyLedger().army; return raw ? a : a.filter(s=>!s.stolen); }
+// ====================== 七點半開園：19:30～19:40 一起開始讀書 ======================
+// 這 10 分鐘內按開始、而且種完，就有開園獎勵；一起開始的人越多，獎勵越好。一天一次。
+// 存在自己的成員資料 party.{日期}：s＝開始時間、n＝那天一起開始幾個人、g＝拿到的寶物（寫下來就不會再變）。
+// 珍奶星球：那段時間正在讀書的珍珠夥伴也算一起。
+const PARTY_FROM = '2026-12-24', PARTY_OPEN = 19*60+30, PARTY_END = 19*60+40;
+const PARTY_TIERS = [{min:6, n:2, rare:true, txt:'2 個稀有寶物'}, {min:3, n:1, rare:true, txt:'1 個稀有寶物'}, {min:1, n:1, rare:false, txt:'1 個寶物'}];
+const inParty = (ts=Date.now()) => ymd(new Date(ts))>=PARTY_FROM && minOf(ts)>=PARTY_OPEN && minOf(ts)<PARTY_END;
+const partyTier = n => PARTY_TIERS.find(t=>n>=t.min) || PARTY_TIERS.at(-1);
+// 開園前半小時到剛結束：今天頁把卡片放最上面、每分鐘更新
+const partySoon = () => { const m=minOf(Date.now()); return ymd()>=PARTY_FROM && m>=PARTY_OPEN-30 && m<=PARTY_END; };
+function partyWho(d=ymd()){
+  const real=(S.group?.members||[]).filter(u=>(S.members[u]?.party||{})[d]?.s);
+  const now=Date.now(), a=atMin(d,PARTY_OPEN), z=atMin(d,PARTY_END);
+  const bots=isBoba() ? joinedBots(now).filter(b=>botDay(b,d).some(x=>x.type==='study' && x.start<z && x.end>a && x.start<=now)).map(botUid) : [];
+  return [...real, ...bots];
+}
+function partyStart(startAt){
+  if (!inParty(startAt) || S.guest) return;
+  const d=ymd(new Date(startAt)), old=S.members[S.me.uid]?.party||{}; if (old[d]?.g) return;
+  S.api.setMember(S.gid,S.me.uid,{party:{...old,[d]:{s:startAt}}}).catch(e=>console.warn('party',e));
+}
+// 種完時發獎勵，回傳 {n, items}（不是開園時間開始的、今天領過了就是 null）
+function partyFinish(t){
+  if (!inParty(t.startAt) || (t.gid && t.gid!==S.gid)) return null;
+  const d=ymd(new Date(t.startAt)), old=S.members[S.me.uid]?.party||{}; if (old[d]?.g) return null;
+  const n=new Set([...partyWho(d), S.me.uid]).size, T=partyTier(n), r=rng(hash('party'+S.gid+S.me.uid+d));
+  let pool=GIFTS.filter(g=>giftable(g) && g.w>0 && !g.ev && giftOpen(g,t.startAt)); if (T.rare) pool=pool.filter(g=>g.rar==='稀有'||g.rar==='傳說');
+  const items=[]; while (items.length<T.n) items.push(weightedGift(r, pool.filter(g=>!items.includes(g))));
+  S.api.setMember(S.gid,S.me.uid,{party:{...old,[d]:{s:t.startAt, n, g:items.map(g=>g.id)}}}).catch(e=>console.error('party',e));
+  return {n, items};
+}
+function partyCard(){
+  const d=ymd(), m=minOf(Date.now()); if (d<PARTY_FROM || S.guest) return '';
+  const bb=isBoba(), mine=(S.members[S.me.uid]?.party||{})[d], open=m>=PARTY_OPEN&&m<PARTY_END, who=m>=PARTY_OPEN?partyWho(d):[], n=who.length;
+  const names=n?`<p class="small" style="margin:8px 0 0;font-weight:700">${who.slice(0,8).map(u=>esc(memberName(u))).join('、')}${n>8?` 等 ${n} 人`:''}</p>`:'';
+  const next=PARTY_TIERS.filter(t=>t.min>n).at(-1);
+  let head, body;
+  if (mine?.g) { head='已領獎'; body=`<p class="small" style="margin:4px 0 0">今天 ${mine.n} 人一起開園，你拿到 ${mine.g.map(id=>{ const g=GIFTS.find(x=>x.id===id); return g?`${g.ic} <b>${esc(g.name)}</b>`:''; }).join('、')}！明天 7:30 再來。</p>`; }
+  else if (open) { head=`剩 ${PARTY_END-m} 分鐘`; body=`<p class="small" style="margin:4px 0 0"><b>開園中！</b>7:40 前按開始、${bb?'撈完':'種完'}這一顆就有獎。${n?`已經有 ${n} 人一起，每人可拿 ${partyTier(n).txt}。`:'當第一個進場的人！'}${next?`再 ${next.min-n} 人就升級成 ${next.txt}！`:''}</p>${names}`; }
+  else if (m<PARTY_OPEN) { head='今晚 7:30'; body=`<p class="small" style="margin:4px 0 0">晚上 7:30 到 7:40 一起開始讀書，${bb?'撈完':'種完'}每個人都有獎。約同學一起來，人越多越好！</p>
+    <p class="tiny" style="margin:6px 0 0;font-weight:700">1 人起：1 個寶物・3 人起：1 個稀有・6 人起：2 個稀有${bb?'（珍珠夥伴也算）':''}</p>`; }
+  else { head=n?`${n} 人一起`:'明天再來'; body=`<p class="small" style="margin:4px 0 0">${mine?.s&&S.timer?.mode==='focus'?`你有趕上開園，${bb?'撈完':'種完'}這一顆就能領獎！`:'今天的開園時間過了，明天晚上 7:30 見。'}</p>${names}`; }
+  return `<div class="card" style="background:${open?'#ffd9d2':'#e2f6dc'}"><div class="row between"><h2>🎪 七點半開園</h2><span class="small" style="font-weight:900">${head}</span></div>${body}</div>`;
+}
+
+// ====================== 聖誕到跨年拆驚喜：12/24～1/1 ======================
+// 哪天有種出番茄（撈到珍珠），那天的格子就能拆；拆開是限定寶物，拆滿 5 格送「六七聖誕帽」配件。
+// 拆過的格子存在自己的成員資料 adv.{日期}。漏拆的可以補拆到 ADV_LAST。
+const ADV_FROM = '2026-12-24', ADV_TO = '2027-01-01', ADV_LAST = '2027-01-03', ADV_NEED = 5;
+const ADV_DAYS = Array.from({length:9},(_,i)=>addDays(ADV_FROM,i));
+const advOn = (d=ymd()) => d>=ADV_FROM && d<=ADV_LAST;
+const advItem = d => { const i=ADV_DAYS.indexOf(d); return i<0 ? null : GIFTS.find(g=>g.id==='adv'+(i+1)); };
+const advCount = uid => Object.keys((S.members[uid]||{}).adv||{}).filter(d=>ADV_DAYS.includes(d)).length;
+const advHat = uid => advCount(uid)>=ADV_NEED;
+const advReady = d => { const m=S.members[S.me.uid]||{}; return advOn() && ADV_DAYS.includes(d) && ((m.dt||{})[d]||0)>0 && !(m.adv||{})[d]; };
+function advCard(){
+  if (!advOn() || S.guest) return '';
+  const adv=(S.members[S.me.uid]||{}).adv||{}, today=ymd(), n=advCount(S.me.uid), bb=isBoba(), ready=ADV_DAYS.filter(advReady);
+  return `<div class="card" style="background:#fdeceb"><div class="row between"><h2>🎄 聖誕跨年拆驚喜</h2><span class="small" style="font-weight:900">${n}／${ADV_NEED} 格</span></div>
+    <p class="small" style="margin:4px 0 10px">${today>ADV_TO?'活動結束了，還沒拆的格子可以拆到 1/3。':`每天${bb?'撈到第一顆珍珠':'種出第一顆番茄'}，就能拆那天的格子。`}拆滿 ${ADV_NEED} 格送限定配件「六七聖誕帽」！</p>
+    <div class="dex" style="gap:8px">${ADV_DAYS.map(d=>{ const g=adv[d]?advItem(d):null, go=advReady(d), lab=`${+d.slice(5,7)}/${+d.slice(8)}`;
+      return go ? `<button class="cell" data-a="advOpen" data-v="${d}" style="font:inherit;font-size:.78rem;font-weight:900;background:#ffd23f"><span style="font-size:1.7rem;display:block">🎁</span>${lab}<div class="tiny" style="font-weight:900">點我拆！</div></button>`
+        : `<div class="cell ${g?'':'lock'}"><span style="font-size:1.7rem;display:block">${g?g.ic:d<today?'💤':'❔'}</span>${lab}<div class="tiny" style="font-weight:500">${g?esc(g.name):d===today?`先${bb?'撈':'種'}一顆`:d<today?'那天沒來':'還沒到'}</div></div>`; }).join('')}</div>
+    ${n>=ADV_NEED?'<p class="small" style="margin:10px 0 0;font-weight:900">🎅 你有「六七聖誕帽」了！設計角色時可以戴。</p>':ready.length?`<p class="small" style="margin:10px 0 0;font-weight:900">有 ${ready.length} 格可以拆！</p>`:''}</div>`;
+}
+async function openAdv(d){
+  if (!advReady(d)) return toast('這一格現在還不能拆');
+  const old=(S.members[S.me.uid]||{}).adv||{}, g=advItem(d), n=advCount(S.me.uid)+1;
+  await S.api.setMember(S.gid,S.me.uid,{adv:{...old,[d]:Date.now()}});
+  const hat=n===ADV_NEED;
+  openModal(`<div class="celebrate"><div class="pop" style="font-size:4.2rem;line-height:1.2">${g.ic}</div><span class="rar r-${g.rar}">聖誕跨年限定</span>
+    <div class="big">${esc(g.name)}</div><p style="font-weight:700">${esc(g.d)}</p>
+    ${hat?`<div style="width:120px;height:120px;margin:4px auto">${soldierSVG({subject:'其他',seed:hash('xmashat'),custom:{color:'#ff4b3e',acc:'xmashat'}})}</div><p style="font-weight:900;margin:0 0 8px">集滿 ${ADV_NEED} 格！拿到限定配件「六七聖誕帽」，設計角色時可以戴。</p>`
+         :`<p class="small" style="margin:0 0 8px">已經放進寶物箱，也可以送給隊友。${n<ADV_NEED?`再拆 ${ADV_NEED-n} 格就有六七聖誕帽。`:''}</p>`}
+    <button class="btn red block" data-a="closeModal">收下</button></div>`);
+}
 // ---------- 送寶物給隊友：一天一個，可附一句話 ----------
 const GIFT_CAT = {gross:'🤢 令人厭惡', love:'💝 令人喜歡', odd:'🤔 莫名其妙'};
 const REACTS = [['love','❤️','謝謝'],['lol','😆','哈哈'],['eww','🤮','噁心']];
@@ -3005,6 +3147,8 @@ function giftable(g){ return g && g.id!=='antidote' && g.id!=='crown67'; }
 function giftInv(){
   const me=S.members[S.me.uid]||{}, inv={};
   myArmy(true).filter(s=>s.endedAt<=(me.pluckTs||0)).forEach(so=>{ const g=giftOf(so); if(g) inv[g.id]=(inv[g.id]||0)+1; });
+  Object.keys(me.adv||{}).forEach(d=>{ const g=advItem(d); if(g) inv[g.id]=(inv[g.id]||0)+1; });
+  Object.values(me.party||{}).forEach(x=>[].concat(x?.g||[]).forEach(id=>{ inv[id]=(inv[id]||0)+1; }));
   (S.sends||[]).forEach(x=>{ if(x.to===S.me.uid) inv[x.item]=(inv[x.item]||0)+1; if(x.from===S.me.uid) inv[x.item]=(inv[x.item]||0)-1; });
   return inv;
 }
@@ -3030,7 +3174,7 @@ let shownGifts=new Set();
 function checkIncoming(){
   if (!S.me || !S.gid || S.guest || (S.timer&&S.timer.mode==='focus') || $('#modal-root').innerHTML) return;
   // 珍奶星球：新夥伴還沒自我介紹，先讓介紹跳出來，再拆他送的見面禮
-  if (isBoba() && dailyReady() && joinedBots().some(b=>!([].concat(lsGet(botJoinKey(),[])||[])).includes(b.id))) return;
+  if (isBoba() && dailyReady() && joinedBots().some(b=>{ const seen=[].concat(lsGet(botJoinKey(),[])||[]); return !seen.includes(b.id) || (b.mask && botRevealed(b) && !seen.includes(b.id+'!')); })) return;
   const x=(S.sends||[]).filter(x=>x.to===S.me.uid && !x.seen && !shownGifts.has(x.id)).sort((a,b)=>a.ts-b.ts)[0];
   if (!x) return; shownGifts.add(x.id);
   const from=(S.members[x.from]||{}).name||'隊友';
@@ -3089,6 +3233,10 @@ function missionHp(){ const n=(S.group?.members||[]).filter(u=>S.members[u]).len
 const isWeekend = (d=new Date()) => d.getDay()===0 || d.getDay()===6;
 const hasSport = () => subjNames().includes(SPORT.name);
 const DAILY_TIPS = [
+  {id:'adv', pri:3, show:()=>advOn() && (ymd()<=ADV_TO || ADV_DAYS.some(advReady)),
+    make:()=>({ic:'🎄', title:'聖誕跨年拆驚喜', text:`每天第一${TH().cnt}可以拆一格，拆滿 ${ADV_NEED} 格送六七聖誕帽。你已經拆了 ${advCount(S.me.uid)} 格。`, btn:['去看看','dailyGo','today']})},
+  {id:'party', pri:4, show:()=>ymd()>=PARTY_FROM && minOf(Date.now())<PARTY_END,
+    make:()=>({ic:'🎪', title:'今晚 7:30 開園', text:'7:30 到 7:40 一起開始讀書，讀完都有獎，人越多獎勵越好。'})},
   {id:'weekend-run', pri:0, show:()=>isWeekend(),
     make:()=>({ic:'🏃', title:'適逢週末，去跑一跑吧！', text:hasSport()?'運動跟讀書一樣重要。選「運動」按開始，跑完回來一樣算一個番茄鐘，還會種出動滋兵。':'運動跟讀書一樣重要。讀累了就出去跑一跑，回來腦袋更清楚。', btn:hasSport()?['去運動','sportGo']:null})},
   {id:'firstChar', pri:5,
@@ -3161,7 +3309,7 @@ function viewGarden(){
   const giftTotal=Object.values(gifts).reduce((a,b)=>a+b,0);
   const ketchupRaw=me.ketchup||0, ketchup=Math.max(0, ketchupRaw-(gifts.antidote||0));
   // 寶物箱：只放已經開放的寶物；新開放的排最前面，再來是有的，最後是還沒拿到的
-  const nowTs=Date.now(), box=GIFTS.filter(g=>giftOpen(g,nowTs) || gifts[g.id]>0).map((g,i)=>({g,i,k:giftIsNew(g,nowTs)?0:gifts[g.id]>0?1:2})).sort((a,b)=>a.k-b.k||a.i-b.i).map(x=>x.g);
+  const nowTs=Date.now(), box=GIFTS.filter(g=>g.adv ? gifts[g.id]>0 : giftOpen(g,nowTs) || gifts[g.id]>0).map((g,i)=>({g,i,k:giftIsNew(g,nowTs)?0:gifts[g.id]>0?1:2})).sort((a,b)=>a.k-b.k||a.i-b.i).map(x=>x.g);
   const boxCell=g=>{ const n=Math.max(0,gifts[g.id]||0), nw=giftIsNew(g,nowTs); return `<button class="g ${n?'':'off'}" data-a="giftInfo" data-v="${g.id}" style="font:inherit;font-size:.66rem;font-weight:900">${nw?'<span class="new">NEW</span>':''}${n?`<span class="n">×${n}</span>`:''}<span class="ic">${g.ic}</span>${n?esc(giftDisp(g).name):'？？？'}</button>`; };
   const newN=GIFTS.filter(g=>giftIsNew(g,nowTs)).length, waitN=GIFTS.filter(g=>!giftOpen(g,nowTs)).length;
   const dropNote=(newN||waitN)?`🪂 無厘頭新寶物空投中！${newN?`今天新開放 ${newN} 個（標 NEW 的）`:''}${newN&&waitN?'，':''}${waitN?`還有 ${waitN} 個明天以後才會掉下來`:''}。`:'';
@@ -3292,7 +3440,7 @@ function openCharDesigner(){
     <div id="cd_prev" style="width:130px;height:130px;margin:6px auto">${soldierSVG({subject:'其他',seed:7,custom:S.draft})}</div>
     <label class="f">角色名字</label><input type="text" id="cd_name" maxlength="8" placeholder="${bb?'例如：棉花糖啵啵':'例如：爆汁隊長'}">
     <label class="f">顏色</label><div class="row wrap" style="gap:6px">${PALETTE.map(c=>`<button class="sw" data-a="cdColor" data-v="${c}" style="width:32px;height:32px;border-radius:10px;border:2.5px solid var(--ink);background:${c}"></button>`).join('')}</div>
-    <label class="f">配件</label><div class="row wrap" style="gap:6px"><button class="pill" data-a="cdAcc" data-v="">不要</button>${accs.map(a=>`<button class="pill" data-a="cdAcc" data-v="${a}">${ACC_LABEL[a]||a}</button>`).join('')}${shopAccs.map(x=>own[x.id]?`<button class="pill" data-a="cdAcc" data-v="${x.acc}">${x.ic} ${esc(x.name)}</button>`:`<button class="pill" style="opacity:.55" data-a="cdAccLock" data-v="${x.id}">🔒 ${esc(x.name)}・${x.p}${TH().cnt}</button>`).join('')}</div>
+    <label class="f">配件</label><div class="row wrap" style="gap:6px"><button class="pill" data-a="cdAcc" data-v="">不要</button>${accs.map(a=>`<button class="pill" data-a="cdAcc" data-v="${a}">${ACC_LABEL[a]||a}</button>`).join('')}${shopAccs.map(x=>own[x.id]?`<button class="pill" data-a="cdAcc" data-v="${x.acc}">${x.ic} ${esc(x.name)}</button>`:`<button class="pill" style="opacity:.55" data-a="cdAccLock" data-v="${x.id}">🔒 ${esc(x.name)}・${x.p}${TH().cnt}</button>`).join('')}${advHat(S.me.uid)?'<button class="pill" data-a="cdAcc" data-v="xmashat">🎅 六七聖誕帽</button>':advOn()?'<button class="pill" style="opacity:.55" data-a="advLock">🔒 六七聖誕帽・拆 5 格</button>':''}</div>
     <label class="f">特殊能力</label><input type="text" id="cd_skill" maxlength="30" placeholder="${bb?'例如：會在你讀書時幫你加油':'例如：一生氣就會噴汁'}">
     <label class="f">口頭禪</label><input type="text" id="cd_quote" maxlength="30" placeholder="例如：今天也要讀書喔！">
     <p class="tiny" style="margin:8px 0 0">角色會給全社的人看到，請取友善的名字。團長可以刪除不適合的角色。</p>
@@ -3993,17 +4141,20 @@ async function startFocus(subject, taskId){
   const dur=focusMin()*60000;
   S.timer={mode:'focus', startAt:Date.now(), dur, subject, taskId:taskId||'', gid:S.gid};
   saveTimer(); keepAwake(true); render();
+  const startAt=S.timer.startAt;
   const task=S.tasks.find(t=>t.id===taskId);
   // 開始時間由伺服器記下，收成時伺服器會檢查真的專心滿最短時間才給番茄
   S.api.startStudy(S.gid,S.me.uid,{subject, title:task?.title||'', endsAt:S.timer.startAt+dur}).catch(()=>toast('沒連上網路，這次開始時間沒記到，可能不會算番茄'));
+  partyStart(startAt);
 }
 let finishing=false;
 async function finishFocus(){
   if (finishing) return; finishing=true;
   const t=S.timer; const minutes=Math.round(t.dur/60000);
   // 伺服器以自己的時間檢查專心時間；網路慢一點時可能差幾秒被擋，就等一下再試
+  let ok=false;
   for (let i=0;;i++){
-    try { await S.api.recordSession(t.gid||S.gid, S.me.uid, {subject:t.subject, taskId:t.taskId, minutes, tomato:true}); break; }
+    try { await S.api.recordSession(t.gid||S.gid, S.me.uid, {subject:t.subject, taskId:t.taskId, minutes, tomato:true}); ok=true; break; }
     catch(e){
       console.error(e);
       if (e?.code==='permission-denied' && i<2){ await new Promise(r=>setTimeout(r,15000)); continue; }
@@ -4013,7 +4164,7 @@ async function finishFocus(){
   chime();
   S.timer={mode:'break', startAt:Date.now(), dur:S.settings.brk*60000, gid:t.gid};
   saveTimer(); finishing=false; render();
-  showCelebrate(t);
+  showCelebrate(t, ok ? partyFinish(t) : null);
 }
 async function giveUp(){
   const t=S.timer; if(!t) return;
@@ -4048,8 +4199,8 @@ function tickTimer(){
 setInterval(()=>{ if(S.timer) tickTimer(); else if(document.title!=='番茄園讀書社') document.title='番茄園讀書社'; },500);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ tickTimer(); if(S.timer) keepAwake(true); render(); } });
 setInterval(()=>{ if(S.view==='friends' && !S.timer) render(); },30000);
-// 珍奶星球：夥伴動態、睡覺提醒跟著時間變，每分鐘更新「今天」頁（正在打字或開著視窗時不動）
-setInterval(()=>{ if(S.view==='today' && !S.timer && isBoba() && !$('#modal-root').innerHTML && !['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)) render(); },60000);
+// 珍奶星球的夥伴動態和睡覺提醒、七點半開園都跟著時間變，每分鐘更新「今天」頁（正在打字或開著視窗時不動）
+setInterval(()=>{ if(S.view==='today' && !S.timer && (isBoba()||partySoon()) && !$('#modal-root').innerHTML && !['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)) render(); },60000);
 setInterval(()=>{
   const d=new Date(); if (!(d.getMinutes()===7 && (d.getHours()===6||d.getHours()===18))) return;
   const key='tg-67-'+ymd()+'-'+d.getHours(); if (lsGet(key) || (S.timer&&S.timer.mode==='focus') || !S.me || $('#modal-root').innerHTML) return;
@@ -4062,12 +4213,13 @@ setInterval(()=>{
 // ======================================================================
 function openModal(html){ if(EMBED) window.scrollTo(0,0); $('#modal-root').innerHTML=`<div class="modal" data-a="closeModal"><div class="sheet">${html}</div></div>`; }
 function closeModal(){ $('#modal-root').innerHTML=''; }
-function showCelebrate(t){
+function showCelebrate(t, party=null){
   const st=memberStats(S.me.uid);
   const U=TH().cnt;
   openModal(`<div class="celebrate">${godWarnHTML(st.todayTom)}<div class="plantbox shake">${growArt(1)}</div>
     <div class="big">${TH().pending}</div>
     <p style="font-weight:700;margin:4px 0 12px">今天第 ${st.todayTom} ${U}${themeKey()==='boba'?'・不限顆數，想撈幾顆就撈幾顆':st.todayTom>=S.settings.goal?'・今日目標達成 🎯':`・離目標還差 ${S.settings.goal-st.todayTom} ${U}`}</p>
+    ${party?`<div style="background:#ffd9d2;border:2.5px solid var(--ink);border-radius:14px;padding:8px 10px;margin:0 0 12px"><b>🎪 ${party.n} 人一起開園！</b><br><span class="small">你拿到 ${party.items.map(g=>`${g.ic} <b>${esc(g.name)}</b>`).join('、')}，已放進寶物箱</span></div>`:''}
     <button class="btn red big block" data-a="pluckNew" data-task="${esc(t.taskId||'')}">${TH().pluck}</button>
     <button class="btn ghost block" style="margin-top:10px" data-a="closeModal">等一下再拔，先休息</button></div>`);
 }
@@ -4261,6 +4413,8 @@ document.addEventListener('click', async e=>{
     case 'sendOpen': closeModal(); openSend(el.dataset.v||''); break;
     case 'shopInfo': openShopItem(el.dataset.v); break;
     case 'shopBuy': await buyShopItem(el.dataset.v); break;
+    case 'advOpen': await openAdv(el.dataset.v); break;
+    case 'advLock': toast(`到「今天」頁拆滿 ${ADV_NEED} 格聖誕驚喜就有`); break;
     case 'cdAccLock': { const x=SHOP.find(i=>i.id===el.dataset.v); if(x) toast(`先到花園的「番茄兌換所」用 ${x.p} ${TH().cnt}換「${x.name}」`); break; }
     case 'vote': case 'newsAdd': { const nw=newsOf(); if(!nw?.poll) break; const st=newsPollState(nw), key=ymd()+nw.id;
       if (st.mine>=0 || S._voted===key) break; // 每天只能選一次，選了就不能改
