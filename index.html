@@ -4010,7 +4010,10 @@ async function finishFocus(){
 }
 async function giveUp(){
   const t=S.timer; if(!t) return;
-  const el=Date.now()-t.startAt, minutes=Math.floor(el/60000);
+  // 時間已經到、正在寫入這顆番茄：不能再放棄，不然同一段時間會記兩次
+  if (finishing) { toast('時間到了，正在記錄，請等一下'); return; }
+  // 最多只算這次設定的專心時間。網頁放著過夜才按放棄或登出時，不能把整晚都記成讀書時間
+  const el=Math.min(Date.now()-t.startAt, t.dur), minutes=Math.floor(el/60000);
   S.timer=null; saveTimer(); keepAwake(false);
   const plant=$('#plant'); if(plant) plant.innerHTML=failArt();
   const gid=t.gid||S.gid;
