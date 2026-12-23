@@ -1454,7 +1454,7 @@ function bobaSVG(done=false){
 //   goal：這一關要幾顆番茄（4 人以上的目標；人少時照 67 的比例縮小）。
 //   scene(done, p)：p 是進度 0~1，畫面跟著變。push(p)：番茄兵站的位置。
 // 以前的任務（考卷怪、滷蛋、珍奶、簽名照、料理阿嬤、子路牛排店）已經結束，不再出現。
-// 要加新任務：在最後面接一個新的 from/to（下一週的週一到週日）。
+// 要加新任務：接在「檢核考」後面，寫新的 from/to（下一週的週一到週日），不要加 fest。
 const MISSION_PLAN = [
   {from:'2026-11-27', to:'2026-12-06', title:'熬一鍋子路腿骨蘿蔔排骨湯', goal:167, story:'子路牛排吃完了，只剩一根腿骨，上面居然還戴著子路的帽子（君子死，冠不免！）。國文課剛讀完杏林子〈煮蘿蔔湯〉，大家決定學她慢慢熬：每讀完一顆番茄，番茄兵就推一根白蘿蔔跳進鍋裡，湯就更甜一點。讀滿 167 顆，就能喝到「子路腿骨蘿蔔排骨湯」！', win:'咕嘟咕嘟～湯熬好了，清甜到骨頭都在笑！腿骨上的帽子還是端端正正，子路說：「喝湯也要正衣冠！」',
    scene:(d,p)=>soupScene(d,p), push:()=>sceneX(250)},
@@ -1471,30 +1471,41 @@ const MISSION_PLAN = [
    scene:(d,p)=>scoutScene(d,p), push:()=>sceneX(48)},
   {from:'2027-01-11', to:'2027-01-17', title:'12/17 檢核考：搶救快烤焦的串燒番茄', goal:167, story:'檢核考要來了，烤肉架上的串燒番茄卻被忘在火上，屁股已經開始冒煙！一串、兩串、三串、四串……再不救就要變成「番茄炭」了。每讀完一顆番茄，番茄兵就衝上去搧風、翻面，把串燒一串一串搶下來丟進冰鎮區。讀滿 167 顆，全部救回來，檢核考也不會烤焦！', win:'最後一串也救下來了！冰鎮區裡的串燒番茄一邊泡冰水一邊說：「好險，只有屁股有一點點烤痕，看起來更帥了！」火關掉了，大家一起喊：「檢核考也不會烤焦！」',
    scene:(d,p)=>bbqScene(d,p), push:()=>sceneX(150)},
-  // 聖誕跨年三部曲
-  {from:'2027-01-18', to:'2027-01-24', title:'誰偷穿走聖誕老公公的襪子？', goal:67, story:'聖誕老公公一早起床，掛在壁爐上的長襪不見了，光著腳丫冷到打噴嚏：「我的襪子呢？」地上有一排奇怪的腳印，一路通到聖誕樹後面……每讀完一顆番茄，番茄兵就跟著往前查一個腳印。讀滿 67 顆，抓到偷穿襪子的小偷！', win:'抓到了！原來是麋鹿嫌腳冷，偷穿聖誕老公公的紅白條紋襪去跳舞。聖誕老公公「呵呵呵」笑著把襪子要回來，還送麋鹿四雙新襪子。',
+  // 聖誕跨年三部曲（fest）：12/24 起插隊先做，12/23 還沒做完的任務留著進度，等三部曲結束再接著做（見 missionState）
+  {fest:true, from:'2026-12-24', to:'2026-12-27', title:'誰偷穿走聖誕老公公的襪子？', goal:67, story:'聖誕老公公一早起床，掛在壁爐上的長襪不見了，光著腳丫冷到打噴嚏：「我的襪子呢？」地上有一排奇怪的腳印，一路通到聖誕樹後面……每讀完一顆番茄，番茄兵就跟著往前查一個腳印。讀滿 67 顆，抓到偷穿襪子的小偷！', win:'抓到了！原來是麋鹿嫌腳冷，偷穿聖誕老公公的紅白條紋襪去跳舞。聖誕老公公「呵呵呵」笑著把襪子要回來，還送麋鹿四雙新襪子。',
    scene:(d,p)=>sockScene(d,p), push:()=>sceneX(150)},
-  {from:'2027-01-25', to:'2027-01-31', title:'打造一顆「星星知我心」補回聖誕樹頂', goal:67, story:'聖誕樹最上面的星星偷偷變成流星，咻～飛走了！樹頂空空的好寂寞。番茄兵決定自己打造一顆新星星，名字叫做「星星知我心」。每讀完一顆番茄，就敲好星星的一小塊，五個角都亮起來，就能把它放回樹頂。讀滿 67 顆，聖誕樹重新發光！', win:'「星星知我心」裝上樹頂，閃到整棵樹都在發光！飛走的流星在天上眨眨眼說：「放心，我會在天上幫你們許願：考試都會的都對！」',
+  {fest:true, from:'2026-12-28', to:'2026-12-30', title:'打造一顆「星星知我心」補回聖誕樹頂', goal:67, story:'聖誕樹最上面的星星偷偷變成流星，咻～飛走了！樹頂空空的好寂寞。番茄兵決定自己打造一顆新星星，名字叫做「星星知我心」。每讀完一顆番茄，就敲好星星的一小塊，五個角都亮起來，就能把它放回樹頂。讀滿 67 顆，聖誕樹重新發光！', win:'「星星知我心」裝上樹頂，閃到整棵樹都在發光！飛走的流星在天上眨眨眼說：「放心，我會在天上幫你們許願：考試都會的都對！」',
    scene:(d,p)=>starScene(d,p), push:()=>sceneX(252)},
-  {from:'2027-02-01', to:'2027-02-07', title:'跨年：年獸在玩跨欄', goal:67, story:'年獸聽說人類在「跨年」，以為是要「跨欄」，興沖沖地跑到操場，要一口氣跨過 12/29、12/30、12/31 三個欄架衝向 2027 終點線！每讀完一顆番茄，番茄兵就幫年獸倒數一秒、加一點油。讀滿 67 顆，年獸衝過終點，一起放煙火迎接新年！', win:'年獸衝過 2027 終點線，煙火砰砰砰炸開！年獸開心得忘了自己怕鞭炮，抱著番茄兵大喊：「新年快樂！原來跨年不是跨欄，可是好好玩！」',
+  {fest:true, from:'2026-12-31', to:'2027-01-03', title:'跨年：年獸在玩跨欄', goal:67, story:'年獸聽說人類在「跨年」，以為是要「跨欄」，興沖沖地跑到操場，要一口氣跨過 12/29、12/30、12/31 三個欄架衝向 2027 終點線！每讀完一顆番茄，番茄兵就幫年獸倒數一秒、加一點油。讀滿 67 顆，年獸衝過終點，一起放煙火迎接新年！', win:'年獸衝過 2027 終點線，煙火砰砰砰炸開！年獸開心得忘了自己怕鞭炮，抱著番茄兵大喊：「新年快樂！原來跨年不是跨欄，可是好好玩！」',
    scene:(d,p)=>nianScene(d,p), push:()=>sceneX(16)},
 ];
 function missionGoal(m, hp){ return m.goal ? (hp===67 ? m.goal : Math.max(hp, Math.round(hp*m.goal/67))) : hp; }
 // 任務一個接一個：達成了就馬上換下一個（當天多種的番茄會帶到下一個任務）；
 // 沒達成的話，到了 to 那天結束後換下一個（從下一個的 from 開始算）。
 // 回傳今天的任務狀態；排程用完或還沒開始就是 null。prev：剛完成的上一個任務 {mis, doneOn}。
+// 節日插隊：FEST_FROM 起先跑 fest 任務；前一天還沒做完的一般任務排到後面，從 FEST_NEXT 起每週一個，已經種的顆數留著。
+//   key：任務原本的 from，用來認出是哪一個任務（訪客頁也用它）。
+const FEST_FROM='2026-12-24', FEST_NEXT='2027-01-04';
 function missionState(uids, hp, today=ymd()){
   const tomOn=d=>uids.reduce((n,u)=>n+(((S.members[u]||{}).dt||{})[d]||0),0);
-  let start=MISSION_PLAN[0]?.from, from=start, carry=0, prev=null;
-  for (let i=0;i<MISSION_PLAN.length;i++){
-    const m=MISSION_PLAN[i], last=i===MISSION_PLAN.length-1;
+  const plan=MISSION_PLAN.map(m=>({...m, key:m.from})), normal=plan.filter(m=>!m.fest);
+  if (today<FEST_FROM) return runMissions(normal, tomOn, hp, today);
+  const eve=runMissions(normal, tomOn, hp, addDays(FEST_FROM,-1));
+  const left=eve ? normal.slice(normal.findIndex(m=>m.key===eve.mis.key)+(eve.done?1:0)) : [];
+  const later=left.map((m,i)=>({...m, from:addDays(FEST_NEXT,i*7), to:addDays(FEST_NEXT,i*7+6), had:i?0:eve.done?0:eve.got}));
+  return runMissions([...plan.filter(m=>m.fest), ...later], tomOn, hp, today);
+}
+function runMissions(plan, tomOn, hp, today){
+  let start=plan[0]?.from, from=start, carry=0, prev=null;
+  for (let i=0;i<plan.length;i++){
+    const m=plan[i], last=i===plan.length-1;
     if (!start || today<start) return null;
-    const goal=missionGoal(m,hp); let got=carry, doneOn=got>=goal?start:null;
+    const goal=missionGoal(m,hp); let got=carry+(m.had||0), doneOn=got>=goal?start:null;
     for (let d=from; !doneOn && d<=m.to && d<=today; d=addDays(d,1)){ got+=tomOn(d); if (got>=goal) doneOn=d; }
     if (doneOn && !last){ prev={mis:m, doneOn}; carry=got-goal; start=doneOn; from=addDays(doneOn,1); continue; }
     if (doneOn || today<=m.to) return {...weekMission(got,hp,m), start, prev};
     // 時間到還沒達成：換下一個，從它排定的 from 開始
-    prev=null; carry=0; start=from=last?null:MISSION_PLAN[i+1].from;
+    prev=null; carry=0; start=from=last?null:plan[i+1].from;
   }
   return null;
 }
@@ -3569,13 +3580,9 @@ function missionCard(W){
       ${W.got===67?`<div style="position:absolute;left:50%;top:6px;transform:translateX(-50%)"><span class="six7" style="font-size:1.6rem">6 7 !</span></div>`:''}
     </div>
     <div class="row between" style="margin-top:8px"><div class="bar grow"><i style="width:${p*100}%;background:var(--tomato)"></i></div><b style="font-family:Bungee,sans-serif;font-weight:400">${W.got}/${W.goal}</b></div>
-    <p class="small" style="margin:8px 0 0;font-weight:700">${done?`任務完成！${esc(mis.win)}${nextMissionNote(mis)}`:`全隊一起收集的${TH().unit}都會來幫忙。再 ${W.need} ${TH().cnt}就成功！${W.goal===67?`（目標剛好 67 ${TH().cnt}，你懂的）`:''}`}</p>
+    <p class="small" style="margin:8px 0 0;font-weight:700">${done?`任務完成！${esc(mis.win)} 新任務準備中，敬請期待！`:`全隊一起收集的${TH().unit}都會來幫忙。再 ${W.need} ${TH().cnt}就成功！${W.goal===67?`（目標剛好 67 ${TH().cnt}，你懂的）`:''}`}</p>
     <p class="tiny" style="margin:4px 0 0">任務達成就馬上換下一個，做過的任務不會再出現・人少時目標照比例變少</p>
   </div>`;
-}
-function nextMissionNote(m){
-  const nx=MISSION_PLAN.find(x=>x.from>m.to);
-  return nx ? `下一個任務 ${+nx.from.slice(5,7)}/${+nx.from.slice(8)} 開始！` : '新任務準備中，敬請期待！';
 }
 function noMissionCard(){
   return `<div class="card"><h2>本週遠征</h2>
@@ -3663,7 +3670,7 @@ function buildGuestSummary(){
   const order=[...subjNames(), ...Object.keys(by).filter(n=>!subjNames().includes(n))];
   const subj=order.filter(n=>by[n]).map(n=>({name:n, total:by[n].total, pct:uids.length?Math.round(by[n].done/(by[n].total*uids.length)*100):0}));
   return { gid:S.gid, name:g.name||'', theme:g.theme||'tomato', subjects:clubSubjects(), examName:g.examName||'', examDate:g.examDate||'',
-    n:uids.length, tom, min, weekTom, weekMin, ...(W=>({misFrom:W?.mis.from||'', misTom:W?.got||0}))(missionState(uids, uids.length>=4?67:Math.max(17,uids.length*17))), todayMin, todayTom, sm, lives, subj, week:ws };
+    n:uids.length, tom, min, weekTom, weekMin, ...(W=>({misFrom:W?.mis.key||'', misTom:W?.got||0}))(missionState(uids, uids.length>=4?67:Math.max(17,uids.length*17))), todayMin, todayTom, sm, lives, subj, week:ws };
 }
 let guestPub={timer:null, last:'', at:0};
 function scheduleGuestPublish(force){
@@ -3706,7 +3713,7 @@ function viewGuest(){
   const isToday = d.updatedAt && ymd(new Date(d.updatedAt))===ymd();
   const todayMin=isToday?d.todayMin:0, todayTom=isToday?d.todayTom:0;
   const live=(d.lives||[]).filter(x=>x.endsAt>now);
-  const curM=MISSION_PLAN.find(m=>m.from===d.misFrom && ymd()<=m.to), hp=d.n>=4?67:Math.max(17,d.n*17), W=weekMission(d.misTom||0,hp,curM);
+  const curM=MISSION_PLAN.find(m=>m.from===d.misFrom && (ymd()<=m.to || (!m.fest && ymd()>=FEST_NEXT))), hp=d.n>=4?67:Math.max(17,d.n*17), W=weekMission(d.misTom||0,hp,curM);
   const ago=d.updatedAt?Math.round((now-d.updatedAt)/60000):null;
   return `
   <div class="top"><div class="brand"><span class="logo">${soldierSVG({subject:'其他',seed:5})}</span>${esc(d.name)}</div><span class="tag">👀 訪客參觀中</span></div>
@@ -3864,8 +3871,8 @@ const OATH_TEXTS = [
 ];
 function oathText(day){ const n=Math.floor(new Date((day||ymd())+'T12:00:00').getTime()/86400000); return OATH_TEXTS[((n%OATH_TEXTS.length)+OATH_TEXTS.length)%OATH_TEXTS.length]; }
 // 從這天（手機日期）開始要念誓言，第 3、6、9 顆的神明警語也從這天開始。
-//   原本 2026-11-23 起；12/3 暫停三週（下次段考還有六週），2026-12-24 自動恢復。
-const OATH_FROM = '2026-12-24';
+//   原本 2026-11-23 起；12/3 暫停三週（下次段考還有六週），原訂 2026-12-24 恢復，連假再延到 2027-01-01。
+const OATH_FROM = '2027-01-01';
 const OATH_SEC = 6.7;   // 念完才能按：6.7 秒
 function oathGod(day){ const n=Math.floor(new Date((day||ymd())+'T12:00:00').getTime()/86400000); return OATH_GODS[((n%OATH_GODS.length)+OATH_GODS.length)%OATH_GODS.length]; }
 const oathKey = () => `tg-oath-${S.gid}-${S.me?.uid}-${ymd()}`;
