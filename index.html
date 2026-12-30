@@ -1514,7 +1514,7 @@ function bobaSVG(done=false){
 // 遠征任務排程：照日期一個接一個換，每個任務只出現一次，用過就不會再出現。
 //   from / to：任務的第一天和最後一天（含），只算這段期間種的番茄。
 //   goal：這一關要幾顆番茄（4 人以上的目標；人少時照比例縮小）。GOAL_CUT_FROM 起每關最多 GOAL_CUT 顆。
-//   open：這個任務加進來的日子，之前種的番茄不算（不然早就做完全部任務的團，新任務會一出現就完成）。
+//   open：這個任務是後來才加進來的（SILLY_FROM 起），之前種的番茄不算，見 missionState。
 //   scene(done, p)：p 是進度 0~1，畫面跟著變。push(p)：番茄兵站的位置。
 // 以前的任務（考卷怪、滷蛋、珍奶、簽名照、料理阿嬤、子路牛排店）已經結束，不再出現。
 // 故事裡的 {n} 會換成這一團實際的目標顆數（見 missionStory）。
@@ -1535,16 +1535,8 @@ const MISSION_PLAN = [
    scene:(d,p)=>scoutScene(d,p), push:()=>sceneX(48)},
   {from:'2027-01-11', to:'2027-01-17', title:'12/17 檢核考：搶救快烤焦的串燒番茄', goal:167, story:'檢核考要來了，烤肉架上的串燒番茄卻被忘在火上，屁股已經開始冒煙！一串、兩串、三串、四串……再不救就要變成「番茄炭」了。每讀完一顆番茄，番茄兵就衝上去搧風、翻面，把串燒一串一串搶下來丟進冰鎮區。讀滿 {n} 顆，全部救回來，檢核考也不會烤焦！', win:'最後一串也救下來了！冰鎮區裡的串燒番茄一邊泡冰水一邊說：「好險，只有屁股有一點點烤痕，看起來更帥了！」火關掉了，大家一起喊：「檢核考也不會烤焦！」',
    scene:(d,p)=>bbqScene(d,p), push:()=>sceneX(150)},
-  // 五個無厘頭任務（2027 年 1 月），各 33 顆
-  {from:'2027-01-18', to:'2027-01-24', title:'幫遲到 6600 萬年的暴龍寫遲到單', goal:33, open:'2026-12-30', story:'校門口站著一隻暴龍，背著書包一直喘。牠說鬧鐘在白堊紀就響了，可是手太短按不到「貪睡」，也按不到「關掉」，乾脆躺著等它自己停，一等就是 6600 萬年。現在要寫遲到單才能進教室，牠的手又搆不到桌子……每讀完一顆番茄，番茄兵就幫牠寫一個字。讀滿 {n} 顆，暴龍就能進教室！', win:'遲到單蓋章通過！理由寫著「手太短」，老師看了三秒，說這輩子第一次遇到真的理由。暴龍開心得想跟大家擊掌，結果誰也拍不到。',
-   scene:(d,p)=>trexScene(d,p), push:()=>sceneX(126)},
-  {from:'2027-01-25', to:'2027-01-31', title:'把長頸鹿打結的脖子解開', goal:33, open:'2026-12-30', story:'長頸鹿考試想偷看，先看左邊同學，再看右邊同學，又繞去看後面同學，脖子一圈一圈就打結了！最慘的是，牠繞了半天只看到自己的背。每讀完一顆番茄，番茄兵就幫牠鬆開一點點。讀滿 {n} 顆，脖子全部解開！', win:'脖子解開了，咻～一口氣伸到天花板！長頸鹿低頭一看，發現答案本來就寫在自己的考卷上：「原來我會寫！」以後牠只偷看自己。',
-   scene:(d,p)=>giraffeScene(d,p), push:()=>sceneX(238)},
-  {from:'2027-02-01', to:'2027-02-07', title:'把賴在超商冰箱的企鵝送回南極', goal:33, open:'2026-12-30', story:'企鵝來台灣玩，走進超商的冰箱吹冷氣，覺得「這裡就是我家」，從此不肯出來，還會幫客人拿飲料。店長快哭了，番茄兵決定連冰箱帶企鵝一起推回南極，大約一萬公里。每讀完一顆番茄，冰箱就往前滑一段。讀滿 {n} 顆，抵達南極！', win:'到南極了！企鵝打開冰箱門走出來，抖了一下說：「好冷喔，有沒有暖暖包？」然後把冰箱插上電，在南極開了第一家超商。',
-   scene:(d,p)=>penguinScene(d,p), push:p=>sceneX(fridgeX(p)-112)},
-  {from:'2027-02-08', to:'2027-02-14', title:'營養午餐的花椰菜集體越獄', goal:33, open:'2026-12-30', story:'今天的營養午餐打開一看，花椰菜全跑了！它們照了鏡子之後，堅持自己是「樹」，要回森林跟爸爸媽媽團圓，已經排隊衝向後門。每讀完一顆番茄，番茄兵就去追，好好跟它們說：「你是菜。」讀滿 {n} 顆，全部請回餐桶！', win:'花椰菜全部回來了！大家答應幫餐桶掛上「森林」的牌子，它們就不跑了。只有一朵還在問：「那我什麼時候會長出松鼠？」',
-   scene:(d,p)=>broccoliScene(d,p), push:()=>sceneX(104)},
-  {from:'2027-02-15', to:'2027-02-21', title:'拔出卡在珍奶杯口的 UFO', goal:33, open:'2026-12-30', story:'外星人從太空往下看，以為珍奶杯是停車場，UFO 一停進去就卡住，大小剛剛好，變成杯蓋了！外星人出不來，只好一直喝，現在喝太飽更卡。每讀完一顆番茄，番茄兵就用力往上拔一下。讀滿 {n} 顆，UFO 就能「啵」一聲拔出來！', win:'啵！UFO 飛出來了！外星人為了道謝，用吸引光線把珍珠一顆一顆吸上去帶回家，還在地球的評論區留了五顆星：「停車位很黏，但是好喝。」',
+  // 沒做完的舊任務都做完之後，最後一個
+  {from:'2027-01-18', to:'2027-01-24', title:'拔出卡在珍奶杯口的 UFO', goal:33, open:'2026-12-30', story:'外星人從太空往下看，以為珍奶杯是停車場，UFO 一停進去就卡住，大小剛剛好，變成杯蓋了！外星人出不來，只好一直喝，現在喝太飽更卡。每讀完一顆番茄，番茄兵就用力往上拔一下。讀滿 {n} 顆，UFO 就能「啵」一聲拔出來！', win:'啵！UFO 飛出來了！外星人為了道謝，用吸引光線把珍珠一顆一顆吸上去帶回家，還在地球的評論區留了五顆星：「停車位很黏，但是好喝。」',
    scene:(d,p)=>ufoScene(d,p), push:()=>sceneX(24)},
   // 聖誕跨年三部曲（fest）：12/24 起插隊先做，12/23 還沒做完的任務留著進度，等三部曲結束再接著做（見 missionState）
   {fest:true, from:'2026-12-24', to:'2026-12-27', title:'誰偷穿走聖誕老公公的襪子？', goal:67, story:'聖誕老公公一早起床，掛在壁爐上的長襪不見了，光著腳丫冷到打噴嚏：「我的襪子呢？」地上有一排奇怪的腳印，一路通到聖誕樹後面……每讀完一顆番茄，番茄兵就跟著往前查一個腳印。讀滿 {n} 顆，抓到偷穿襪子的小偷！', win:'抓到了！原來是麋鹿嫌腳冷，偷穿聖誕老公公的紅白條紋襪去跳舞。聖誕老公公「呵呵呵」笑著把襪子要回來，還送麋鹿四雙新襪子。',
@@ -1553,6 +1545,17 @@ const MISSION_PLAN = [
    scene:(d,p)=>starScene(d,p), push:()=>sceneX(252)},
   {fest:true, from:'2026-12-31', to:'2027-01-03', title:'跨年：年獸在玩跨欄', goal:67, story:'年獸聽說人類在「跨年」，以為是要「跨欄」，興沖沖地跑到操場，要一口氣跨過 12/29、12/30、12/31 三個欄架衝向 2027 終點線！每讀完一顆番茄，番茄兵就幫年獸倒數一秒、加一點油。讀滿 {n} 顆，年獸衝過終點，一起放煙火迎接新年！', win:'年獸衝過 2027 終點線，煙火砰砰砰炸開！年獸開心得忘了自己怕鞭炮，抱著番茄兵大喊：「新年快樂！原來跨年不是跨欄，可是好好玩！」',
    scene:(d,p)=>nianScene(d,p), push:()=>sceneX(16)},
+  // 五個無厘頭任務（fest）：接在跨年後面，趕在寒假（1/21）前後做完，所以每個只排 3～4 天
+  {fest:true, from:'2027-01-04', to:'2027-01-06', title:'今年沒有五月天跨年？自己組「五月田」', goal:33, open:'2026-12-30', story:'跨年要看五月天，可是五月天今年休息，沒有開跨年演唱會！番茄兵不能接受，決定自己組一團，因為大家都是田裡種出來的，團名就叫「五月田」。麻煩的是，主唱只會喊「呱」，鼓手到現在還沒找到……每讀完一顆番茄，就多點亮一盞燈、多一根螢光棒。讀滿 {n} 顆，五個團員到齊開唱！', win:'五月田開唱啦！唱到第三首，隔壁鄰居氣沖沖來敲門，大家嚇得不敢動，結果鄰居大喊：「安可！」後來才發現，鼓手敲的是鄰居家的鍋子。',
+   scene:(d,p)=>bandScene(d,p), push:()=>sceneX(62)},
+  {fest:true, from:'2027-01-07', to:'2027-01-10', title:'幫遲到 6600 萬年的暴龍寫遲到單', goal:33, open:'2026-12-30', story:'校門口站著一隻暴龍，背著書包一直喘。牠說鬧鐘在白堊紀就響了，可是手太短按不到「貪睡」，也按不到「關掉」，乾脆躺著等它自己停，一等就是 6600 萬年。現在要寫遲到單才能進教室，牠的手又搆不到桌子……每讀完一顆番茄，番茄兵就幫牠寫一個字。讀滿 {n} 顆，暴龍就能進教室！', win:'遲到單蓋章通過！理由寫著「手太短」，老師看了三秒，說這輩子第一次遇到真的理由。暴龍開心得想跟大家擊掌，結果誰也拍不到。',
+   scene:(d,p)=>trexScene(d,p), push:()=>sceneX(126)},
+  {fest:true, from:'2027-01-11', to:'2027-01-13', title:'把長頸鹿打結的脖子解開', goal:33, open:'2026-12-30', story:'長頸鹿考試想偷看，先看左邊同學，再看右邊同學，又繞去看後面同學，脖子一圈一圈就打結了！最慘的是，牠繞了半天只看到自己的背。每讀完一顆番茄，番茄兵就幫牠鬆開一點點。讀滿 {n} 顆，脖子全部解開！', win:'脖子解開了，咻～一口氣伸到天花板！長頸鹿低頭一看，發現答案本來就寫在自己的考卷上：「原來我會寫！」以後牠只偷看自己。',
+   scene:(d,p)=>giraffeScene(d,p), push:()=>sceneX(238)},
+  {fest:true, from:'2027-01-14', to:'2027-01-17', title:'把賴在超商冰箱的企鵝送回南極', goal:33, open:'2026-12-30', story:'企鵝來台灣玩，走進超商的冰箱吹冷氣，覺得「這裡就是我家」，從此不肯出來，還會幫客人拿飲料。店長快哭了，番茄兵決定連冰箱帶企鵝一起推回南極，大約一萬公里。每讀完一顆番茄，冰箱就往前滑一段。讀滿 {n} 顆，抵達南極！', win:'到南極了！企鵝打開冰箱門走出來，抖了一下說：「好冷喔，有沒有暖暖包？」然後把冰箱插上電，在南極開了第一家超商。',
+   scene:(d,p)=>penguinScene(d,p), push:p=>sceneX(fridgeX(p)-112)},
+  {fest:true, from:'2027-01-18', to:'2027-01-24', title:'寒假騎蝸牛來，快去推牠一把', goal:33, open:'2026-12-30', story:'大家一直問：「寒假怎麼還沒到？」番茄兵拿望遠鏡一看，原來寒假是一團棉被，正騎著蝸牛慢慢過來，而且邊騎邊睡！照這個速度，寒假要到暑假才會到。每讀完一顆番茄，番茄兵就在後面推蝸牛一把。讀滿 {n} 顆，寒假平安抵達校門口！', win:'寒假到了！大家衝上去抱住棉被，結果「咚」一聲，棉被裡掉出一本寒假作業。全班安靜三秒，有人舉手問：「請問可以只收寒假，作業退貨嗎？」',
+   scene:(d,p)=>snowBreakScene(d,p), push:p=>sceneX(snailX(p)-122)},
 ];
 // 使用人數變少：GOAL_CUT_FROM 起每個任務的目標都降成 33 顆。
 // 目標看「那一天」是幾顆，之前已經完成的任務照當時的目標算，紀錄不會變。
@@ -1567,28 +1570,37 @@ const missionStory = W => W.mis.story.replaceAll('{n}', W.goal);
 // 回傳今天的任務狀態；排程用完或還沒開始就是 null。prev：剛完成的上一個任務 {mis, doneOn}。
 // 節日插隊：FEST_FROM 起先跑 fest 任務；前一天還沒做完的一般任務排到後面，從 FEST_NEXT 起每週一個，已經種的顆數留著。
 //   key：任務原本的 from，用來認出是哪一個任務（訪客頁也用它）。
-const FEST_FROM='2026-12-24', FEST_NEXT='2027-01-04';
+// 2026-12-30 又插進五個無厘頭任務（有 open 的 fest）：先把手上的節日任務做完，接著做這五個，
+//   還沒做完的舊任務留著顆數，從 REST_NEXT 起每週一個，最後才是 UFO。前一天為止的進度照原本的排程算，不會變。
+const FEST_FROM='2026-12-24', FEST_NEXT='2027-01-04', SILLY_FROM='2026-12-30', REST_NEXT='2027-01-25';
 function missionState(uids, hp, today=ymd()){
   const tomOn=d=>uids.reduce((n,u)=>n+(((S.members[u]||{}).dt||{})[d]||0),0);
-  const plan=MISSION_PLAN.map(m=>({...m, key:m.from})), normal=plan.filter(m=>!m.fest);
+  const plan=MISSION_PLAN.map(m=>({...m, key:m.from})), old=plan.filter(m=>!m.open), normal=old.filter(m=>!m.fest);
   if (today<FEST_FROM) return runMissions(normal, tomOn, hp, today);
   const eve=runMissions(normal, tomOn, hp, addDays(FEST_FROM,-1));
+  const weekly=(list,from)=>list.map((m,i)=>({...m, from:addDays(from,i*7), to:addDays(from,i*7+6)}));
   const left=eve ? normal.slice(normal.findIndex(m=>m.key===eve.mis.key)+(eve.done?1:0)) : [];
-  const later=left.map((m,i)=>({...m, from:addDays(FEST_NEXT,i*7), to:addDays(FEST_NEXT,i*7+6), had:i?0:eve.done?0:eve.got}));
-  return runMissions([...plan.filter(m=>m.fest), ...later], tomOn, hp, today);
+  const first=[...old.filter(m=>m.fest), ...weekly(left,FEST_NEXT).map((m,i)=>({...m, had:i||eve.done?0:eve.got}))];
+  if (today<SILLY_FROM) return runMissions(first, tomOn, hp, today);
+  const cur=runMissions(first, tomOn, hp, addDays(SILLY_FROM,-1));
+  const rest=(cur ? first.slice(first.findIndex(m=>m.key===cur.mis.key)+(cur.done?1:0)) : [])
+    .map(m=>cur.mis.key===m.key ? {...m, had:cur.got} : m);
+  const next=[...rest.filter(m=>m.fest), ...plan.filter(m=>m.open&&m.fest), ...weekly([...rest.filter(m=>!m.fest), ...plan.filter(m=>m.open&&!m.fest)], REST_NEXT)];
+  next[0]={...next[0], from:SILLY_FROM};
+  const W=runMissions(next, tomOn, hp, today);
+  if (W && !W.prev && cur) W.prev = cur.done ? (W.mis.key===next[0].key ? {mis:cur.mis, doneOn:cur.start} : null) : W.mis.key===cur.mis.key ? cur.prev : null;
+  return W;
 }
 function runMissions(plan, tomOn, hp, today){
   let start=plan[0]?.from, from=start, carry=0, prev=null;
   for (let i=0;i<plan.length;i++){
-    const m=plan[i], nx=plan[i+1], last=!nx || nx.open>today;
+    const m=plan[i], nx=plan[i+1], last=!nx;
     if (!start || today<start) return null;
     const g0=missionGoal(m,hp,start);
     // had（插隊前就種好的）在目標調低後可能已經超過：留最後一顆，讓大家看得到這個任務
     let got=carry+Math.min(m.had||0, g0-1), doneOn=got>=g0?start:null;
     for (let d=from; !doneOn && d<=m.to && d<=today; d=addDays(d,1)){ got+=tomOn(d); if (got>=missionGoal(m,hp,d)) doneOn=d; }
-    if (doneOn && !last){ prev={mis:m, doneOn}; carry=Math.min(got-missionGoal(m,hp,doneOn), tomOn(doneOn)); start=doneOn; from=addDays(doneOn,1);
-      if (nx.open>doneOn){ start=from=nx.open; carry=0; }
-      continue; }
+    if (doneOn && !last){ prev={mis:m, doneOn}; carry=Math.min(got-missionGoal(m,hp,doneOn), tomOn(doneOn)); start=doneOn; from=addDays(doneOn,1); continue; }
     if (doneOn || today<=m.to) return {...weekMission(got,hp,m,today), start, prev};
     // 時間到還沒達成：換下一個，從它排定的 from 開始
     prev=null; carry=0; start=from=nx?nx.from:null;
@@ -2284,32 +2296,60 @@ function penguinScene(done=false, p=0){
   return sceneWrap(`linear-gradient(${mixColor('#ffe2a8','#8fd0f5',p)},${mixColor('#fff4dc','#e6f7ff',p)} 82%,${mixColor('#c9b48a','#d8f0fb',p)} 82%)`, `${shop}${pole}${snow}${wind}${fridge}${crew}${km}${sceneBubble(62, 6, 110, say, done?'#1d4fd8':INK)}${done?sceneStars:''}`);
 }
 
-// ---------- 18. 花椰菜覺得自己是樹，集體越獄 ----------
-function broccoliGuy(x, y, run=false, s=1){
-  const k=INK;
-  return `<g transform="translate(${x} ${y}) scale(${s})"><g>
-    ${run?`<path d="M-5-3l-7 5M5-3l7 1" stroke="${k}" stroke-width="3" stroke-linecap="round"/><path d="M-8-16l-9-5M8-16l9 5" stroke="${k}" stroke-width="2.6" stroke-linecap="round"/>`:''}
-    <path d="M-8-26l-1 20q0 6 9 6t9-6l-1-20z" fill="#b9e08a" stroke="${k}" stroke-width="2.4" stroke-linejoin="round"/>
-    <path d="M-17-25q-9-8 0-15q0-11 11-10q6-8 14-1q11-1 10 10q8 7 0 15q-6 6-12 1q-6 5-12 0q-6 5-11 0z" fill="#2f9e44" stroke="${k}" stroke-width="2.6" stroke-linejoin="round"/><path d="M-10-38q3-3 6 0M4-41q3-3 6 0M-2-31q3-3 6 0" stroke="#7fd08a" stroke-width="2" fill="none" stroke-linecap="round"/>
-    ${run?`<circle cx="-3" cy="-17" r="1.8" fill="${k}"/><circle cx="4" cy="-17" r="1.8" fill="${k}"/><ellipse cx="1" cy="-11" rx="2.4" ry="2.8" fill="#7a1010"/>`:`<path d="M-6-16q2-3 4 0M2-16q2-3 4 0" stroke="${k}" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M-3-11q3 3 6 0" stroke="${k}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`}
-    ${run?`<animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur=".3s" repeatCount="indefinite"/>`:''}</g></g>`;
+// ---------- 18. 五月天今年休息沒開跨年場：番茄兵自己組「五月田」 ----------
+const BAND = [['貝斯',62,'#a678d8'],['吉他',112,'#3b8cff'],['主唱',170,'#ff4b3e'],['吉他',228,'#2fbf5b'],['鼓手',280,'#ff9a1f']];
+function bandGuy(i, x, y, color, rock=false){
+  const k=INK, dur=(.32+i*.05).toFixed(2);
+  const tool = i===2 ? `<path d="M15 22V-2" stroke="${k}" stroke-width="3"/><circle cx="14" cy="-5" r="4.5" fill="#555" stroke="${k}" stroke-width="2"/><path d="M6 24h18" stroke="${k}" stroke-width="3" stroke-linecap="round"/>`
+    : i===4 ? `<ellipse cx="0" cy="19" rx="21" ry="5" fill="#fff" stroke="${k}" stroke-width="2.2"/><path d="M-21 19v10q21 9 42 0V19" fill="#e8463a" stroke="${k}" stroke-width="2.2"/><ellipse cx="0" cy="19" rx="21" ry="5" fill="#fff" stroke="${k}" stroke-width="2.2"/><path d="M-22-2L-8 16M22-2L8 16" stroke="#c9944a" stroke-width="3" stroke-linecap="round"/><path d="M27 28V2" stroke="${k}" stroke-width="2"/><ellipse cx="27" cy="2" rx="10" ry="3" fill="#ffd23f" stroke="${k}" stroke-width="1.8"/>`
+    : `<g transform="rotate(${i===3?28:-28} 0 12)"><path d="M0 12h${i===3?-30:30}" stroke="${k}" stroke-width="6" stroke-linecap="round"/><path d="M0 12h${i===3?-28:28}" stroke="#d99a5a" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="${i===3?5:-5}" cy="12" rx="11" ry="9" fill="${i===0?'#5a4a9e':i===1?'#ffd23f':'#ff8fc0'}" stroke="${k}" stroke-width="2.2"/><circle cx="${i===3?4:-4}" cy="12" r="3" fill="${k}"/></g>`;
+  return `<g transform="translate(${x} ${y})"><g><path d="M-6 14v13M6 14v13" stroke="${k}" stroke-width="4" stroke-linecap="round"/>
+    <circle r="17" fill="${color}" stroke="${k}" stroke-width="2.6"/><path d="M0-16l-8-4 5 6-7 3 8 0 2 5 2-5 8 0-7-3 5-6z" fill="#2fbf5b" stroke="${k}" stroke-width="1.6" stroke-linejoin="round"/>
+    ${i===2?`<rect x="-12" y="-6" width="10" height="7" rx="2.5" fill="${k}"/><rect x="2" y="-6" width="10" height="7" rx="2.5" fill="${k}"/><path d="M-3-4h6" stroke="${k}" stroke-width="2"/><ellipse cx="0" cy="8" rx="5" ry="${rock?5:3.5}" fill="#7a1010" stroke="${k}" stroke-width="1.8"/>`
+      :rock?`<path d="M-9-3q3-4 6 0M3-3q3-4 6 0" stroke="${k}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M-5 4q5 6 10 0z" fill="#7a1010" stroke="${k}" stroke-width="1.6"/>`
+      :`<circle cx="-6" cy="-3" r="2" fill="${k}"/><circle cx="6" cy="-3" r="2" fill="${k}"/><path d="M-4 5q4 3 8 0" stroke="${k}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`}
+    ${tool}<animateTransform attributeName="transform" type="translate" values="0 0;0 ${rock?-6:-2};0 0" dur="${dur}s" repeatCount="indefinite"/></g></g>`;
 }
-const BROC_N = 6;
-function broccoliScene(done=false, p=0){
+function bandScene(done=false, p=0){
   p=done?1:Math.max(0,Math.min(1,p||0)); const k=INK;
-  const back=done?BROC_N:Math.min(BROC_N-1,Math.floor(p*BROC_N));
-  const inPot=[...Array(back)].map((_,i)=>broccoliGuy(i<3?30+i*24:42+(i-3)*22, i<3?112:96, false, .82)).reverse().join('');
-  const pot=`<path d="M8 102h92l-6 44q-1 6-8 6H22q-7 0-8-6z" fill="#c3ccd3" stroke="${k}" stroke-width="3" stroke-linejoin="round"/><path d="M4 102h100" stroke="${k}" stroke-width="6" stroke-linecap="round"/><path d="M20 112l4 30" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>
-    <rect x="28" y="116" width="54" height="20" rx="4" fill="${done?'#8b5a2b':'#fff'}" stroke="${k}" stroke-width="2.2"/><text x="55" y="130" text-anchor="middle" font-size="10.5" font-weight="900" fill="${done?'#fff':k}">${done?'森　林':'營養午餐'}</text>`;
-  const door=`<rect x="288" y="62" width="46" height="90" fill="${done?'#a8672f':'#8fdc8a'}" stroke="${k}" stroke-width="3"/>${done?`<circle cx="296" cy="108" r="3" fill="#ffd23f" stroke="${k}" stroke-width="1.5"/>`:`<path d="M311 84l-12 22h7l-9 18h28l-9-18h7z" fill="#2f7a2a" stroke="${k}" stroke-width="2" stroke-linejoin="round"/><path d="M311 124v16" stroke="#8b5a2b" stroke-width="5"/>`}
-    <rect x="284" y="42" width="54" height="18" rx="3" fill="#2fbf5b" stroke="${k}" stroke-width="2.4"/><text x="311" y="55" text-anchor="middle" font-size="10.5" font-weight="900" fill="#fff">後門 →</text>`;
-  const out=BROC_N-back, runners=[...Array(out)].map((_,i)=>broccoliGuy(276-i*21, 148-(i%2)*14, true, .8)).reverse().join('');
-  const board=done?`<rect x="150" y="50" width="112" height="46" rx="4" fill="#fffdf4" stroke="${k}" stroke-width="2.6"/><text x="206" y="69" text-anchor="middle" font-size="11" font-weight="900" fill="#2f7a2a">今日點名</text><text x="206" y="86" text-anchor="middle" font-size="10.5" font-weight="900" fill="${k}">花椰菜 6 / 6 到齊</text>`:'';
-  const say=done?'我什麼時候長松鼠？':p<.35?'我們是樹！回森林！':p<.7?'我不是菜！我有樹幹！':'只剩我了，爸～媽～';
-  return sceneWrap('linear-gradient(#ffeccc,#fff7e6 80%,#d9e6ec 80%,#b9cbd4)', `${door}${board}${inPot}${pot}${runners}${sceneBubble(done?20:150, 8, 110, say, done?'#2f7a2a':INK)}${done?sceneStars:''}`);
+  const n=done?5:Math.min(4,Math.floor(p*5)), order=[2,1,3,0,4];   // 主唱先到，鼓手最後才找到
+  const here=new Set(order.slice(0,n));
+  const beams=[[60,'#ff5fa2'],[170,'#ffd23f'],[280,'#8fd3ff']].map(([x,c],i)=>n>i||done?`<path d="M${x} 22L${x-42} 122h84z" fill="${c}" opacity=".22"><animateTransform attributeName="transform" type="rotate" values="-7 ${x} 22;7 ${x} 22;-7 ${x} 22" dur="${2+i*.4}s" repeatCount="indefinite"/></path>`:'').join('');
+  const stage=`<path d="M18 122h304l14 18H4z" fill="#5a3a8a" stroke="${k}" stroke-width="2.8" stroke-linejoin="round"/><path d="M10 24h320" stroke="${k}" stroke-width="7" stroke-linecap="round"/>${[...Array(11)].map((_,i)=>`<circle cx="${20+i*30}" cy="24" r="4" fill="${i/11<p||done?'#ffd23f':'#777'}" stroke="${k}" stroke-width="1.5"/>`).join('')}`;
+  const guys=BAND.map(([t,x,c],i)=>here.has(i)?bandGuy(i,x,94,c,done)
+    :`<g opacity=".9"><circle cx="${x}" cy="94" r="17" fill="none" stroke="#fff" stroke-width="2.2" stroke-dasharray="4 4"/><text x="${x}" y="98" text-anchor="middle" font-size="10" font-weight="900" fill="#fff">${t}</text></g>`).join('');
+  // 台下螢光棒：讀越多越多根
+  const sticks=[...Array(done?14:Math.round(p*12))].map((_,i)=>{ const x=done?16+i*24:214+(i%6)*21, y=168-(i%2)*7, c=['#ff5fa2','#8fd3ff','#ffd23f','#9be87a'][i%4]; return `<path d="M${x} ${y}l4-15" stroke="${c}" stroke-width="4.5" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" values="-14 ${x} ${y};14 ${x} ${y};-14 ${x} ${y}" dur="${.7+(i%3)*.12}s" repeatCount="indefinite"/></path>`; }).join('');
+  const paper=done?[...Array(16)].map((_,i)=>`<rect x="${12+i*21}" y="${34+(i*37)%60}" width="5" height="8" rx="1" fill="${['#ff5fa2','#ffd23f','#8fd3ff','#fff'][i%4]}" transform="rotate(${i*40} ${14+i*21} ${38+(i*37)%60})"/>`).join(''):'';
+  const say=done?'安可！安可！安可！':p<.35?'跨年，五月田了沒？':p<.7?'團員到一半了！':'只差鼓手，誰會敲桌子？';
+  return sceneWrap('linear-gradient(#1a1240,#4a2a7e 78%,#2a1d50 78%)', `${beams}${stage}${paper}${guys}${sticks}${sceneBubble(110, 32, 110, say, done?'#c4161c':INK)}`);
 }
 
-// ---------- 19. UFO 把珍奶杯當停車場，卡在杯口變成杯蓋 ----------
+// ---------- 19. 寒假是一團棉被，騎蝸牛慢慢來：推牠一把 ----------
+const snailX = p => 122+Math.max(0,Math.min(1,p||0))*106;
+function snowBreakScene(done=false, p=0){
+  p=done?1:Math.max(0,Math.min(1,p||0)); const k=INK, x=snailX(p);
+  const awake=done||p>=.7;
+  const snail=`<g transform="translate(${x.toFixed(1)} 148)">
+    <path d="M-38 0q4-12 22-12h26q12 0 12-14q0-12 10-12q12 0 11 14q0 24-21 24z" fill="#ffe0a0" stroke="${k}" stroke-width="2.8" stroke-linejoin="round"/>
+    <path d="M28-36l-3-13M36-36l5-12" stroke="${k}" stroke-width="2.6" stroke-linecap="round"/><circle cx="25" cy="-51" r="3.6" fill="#fff" stroke="${k}" stroke-width="2"/><circle cx="42" cy="-50" r="3.6" fill="#fff" stroke="${k}" stroke-width="2"/><circle cx="26" cy="-51" r="1.5" fill="${k}"/><circle cx="43" cy="-50" r="1.5" fill="${k}"/>
+    <path d="M31-22q5 ${awake?5:-3} 9 0" stroke="${k}" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="-9" cy="-25" r="22" fill="#e58a5a" stroke="${k}" stroke-width="2.8"/><path d="M-9-25q6-6 9 1q1 10-10 10q-13-1-12-14q3-13 16-12q11 2 13 12" stroke="${k}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <g transform="translate(-9 -45)"><path d="M-25 0q-4-38 25-40q29 2 25 40q-6 5-12 0q-6 5-13 0q-6 5-13 0q-6 5-12 0z" fill="#8fd0f5" stroke="${k}" stroke-width="2.8" stroke-linejoin="round"/>
+      ${[[-15,-9],[14,-8],[-2,-34]].map(([a,b])=>`<path d="M${a-3} ${b}h6M${a} ${b-3}v6" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`).join('')}
+      <ellipse cx="0" cy="-19" rx="14" ry="11" fill="#fff" stroke="${k}" stroke-width="2.2"/>
+      ${awake?`<circle cx="-5" cy="-21" r="2" fill="${k}"/><circle cx="5" cy="-21" r="2" fill="${k}"/><path d="M-4-15q4 4 8 0" stroke="${k}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`:`<path d="M-8-20q3 3 6 0M2-20q3 3 6 0" stroke="${k}" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="0" cy="-13" rx="2" ry="1.6" fill="#7a1010"/>`}
+    </g>${awake?'':`<text x="14" y="-84" font-size="13" font-weight="900" fill="#3a6fd8">Z<tspan font-size="9" dy="-7">z</tspan><animate attributeName="opacity" values="1;.2;1" dur="1.6s" repeatCount="indefinite"/></text>`}</g>`;
+  const cal=`<g transform="translate(284 ${done?22:30})"><rect width="50" height="48" rx="4" fill="#fff" stroke="${k}" stroke-width="2.6"/><rect width="50" height="15" rx="4" fill="#e8463a" stroke="${k}" stroke-width="2.6"/><text x="25" y="11.5" text-anchor="middle" font-size="9.5" font-weight="900" fill="#fff">寒假</text><text x="25" y="36" text-anchor="middle" font-size="17" font-weight="900" fill="${k}">1/21</text></g>`;
+  const gate=`<rect x="288" y="92" width="14" height="60" fill="#d9825a" stroke="${k}" stroke-width="2.5"/><rect x="322" y="92" width="14" height="60" fill="#d9825a" stroke="${k}" stroke-width="2.5"/><path d="M282 90h60" stroke="${k}" stroke-width="15" stroke-linecap="round"/><path d="M282 90h60" stroke="#2f6b4a" stroke-width="10" stroke-linecap="round"/><text x="312" y="94" text-anchor="middle" font-size="9" font-weight="900" fill="#fff">番茄國中</text>`;
+  const limit=done?'':`<path d="M40 152V104" stroke="#8a939b" stroke-width="4"/><circle cx="40" cy="94" r="17" fill="#fff" stroke="#e02a1e" stroke-width="5"/><text x="40" y="99" text-anchor="middle" font-size="13" font-weight="900" fill="${k}">0.1</text>`;
+  const slime=`<path d="M${done?20:58} 153H${(x-36).toFixed(1)}" stroke="#c8f0d8" stroke-width="6" stroke-linecap="round" opacity=".9"/>`;
+  const book=done?`<g transform="translate(120 128) rotate(-10)"><rect x="-32" y="-22" width="64" height="42" rx="3" fill="#ffd23f" stroke="${k}" stroke-width="2.8"/><path d="M-25-22v42" stroke="${k}" stroke-width="2"/><text x="4" y="-3" text-anchor="middle" font-size="11" font-weight="900" fill="${k}">寒假作業</text><text x="4" y="12" text-anchor="middle" font-size="9" font-weight="900" fill="#c4161c">不可退貨</text></g><path d="M82 104l-8-7M160 100l8-8M120 96v-10" stroke="#e02a1e" stroke-width="3" stroke-linecap="round"/>`:'';
+  const say=done?'我到了！還帶了禮物':p<.35?'呼嚕……到了叫我……':p<.7?'蝸牛：我有在衝了':'看到校門了！衝啊！';
+  return sceneWrap('linear-gradient(#cfe9ff,#f2f9ff 80%,#e4eef5 80%,#c9dbe6)', `${[[20,30],[64,54],[110,24],[180,40],[236,20],[262,60]].map(([a,b],i)=>`<circle cx="${a}" cy="${b}" r="3" fill="#fff" stroke="#b9d3e6" stroke-width="1"><animate attributeName="cy" values="${b};${b+14};${b}" dur="${2.2+i*.3}s" repeatCount="indefinite"/></circle>`).join('')}${limit}${cal}${gate}${slime}${snail}${book}${sceneBubble(40, 6, 110, say, done?'#1d4fd8':INK)}`);
+}
+
+// ---------- 20. UFO 把珍奶杯當停車場，卡在杯口變成杯蓋 ----------
 function ufoGuy(x, y, tilt=0, happy=false){
   const k=INK;
   return `<g transform="translate(${x} ${y}) rotate(${tilt})">
@@ -4030,7 +4070,7 @@ function viewGuest(){
   const isToday = d.updatedAt && ymd(new Date(d.updatedAt))===ymd();
   const todayMin=isToday?d.todayMin:0, todayTom=isToday?d.todayTom:0;
   const live=(d.lives||[]).filter(x=>x.endsAt>now);
-  const curM=MISSION_PLAN.find(m=>m.from===d.misFrom && (ymd()<=m.to || (!m.fest && ymd()>=FEST_NEXT))), hp=d.n>=4?67:Math.max(17,d.n*17), W=weekMission(d.misTom||0,hp,curM);
+  const curM=MISSION_PLAN.find(m=>m.from===d.misFrom && (!m.fest || ymd()<=m.to)), hp=d.n>=4?67:Math.max(17,d.n*17), W=weekMission(d.misTom||0,hp,curM);
   const ago=d.updatedAt?Math.round((now-d.updatedAt)/60000):null;
   return `
   <div class="top"><div class="brand"><span class="logo">${soldierSVG({subject:'其他',seed:5})}</span>${esc(d.name)}</div><span class="tag">👀 訪客參觀中</span></div>
