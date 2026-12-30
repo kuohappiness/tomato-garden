@@ -3585,7 +3585,7 @@ function chalCard(){
       <p class="small" style="margin:6px 0 0">${c.todayN?`今天已經讀了 ${c.todayN} ${TH().cnt}，很好！`:c.next?`今天還沒讀，先做這個：<b>${esc(c.next.title)}</b>`:'任務都做完了，再看一次錯題吧。'}</p>
       ${!c.todayN && c.next && !S.timer?`<button class="btn yellow sm" style="margin-top:6px" data-a="startTask" data-id="${c.next.id}">現在讀這個</button>`:''}
       <p class="small" style="margin:8px 0 0">💡 <b>今天試試看：</b>${esc(c.tip)}</p>
-      ${c.tips.length>1?`<details class="small" style="margin-top:4px"><summary>其他複習方法</summary><ul style="margin:6px 0 0;padding-left:20px">${c.tips.filter(t=>t!==c.tip).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>`:''}
+      ${c.tips.length>1?`<details class="small" style="margin-top:4px"><summary>▸ 其他複習方法（點開）</summary><ul style="margin:6px 0 0;padding-left:20px">${c.tips.filter(t=>t!==c.tip).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>`:''}
     </div>`).join('')}</div>`;
 }
 // 團長：新的衝刺表還沒載入時，今天頁放一個按鈕
