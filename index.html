@@ -269,6 +269,7 @@ const LEVELS = [
 // from＝這份計畫的第一天，載入以後，更早沒做完的任務會收合起來，不再算欠債。
 const TEMPLATE = {
   name:'國一第三次段考', examDate:'2027-01-18', from:'2026-12-30', span:'12/30–1/19',
+  days:[['2027-01-18',['國文','地理','英文']], ['2027-01-19',['生物','數學','ESL','歷史']], ['2027-01-20',['公民']]],
   lines:`12/30 英｜字彙書 U4 第一字義＋例句
 12/30 數｜B1 3-2 一元一次方程式：課本例題重算，答案代回檢查
 12/30 生｜4-1 神經系統：讀課本、自己畫反射路徑
@@ -2745,7 +2746,13 @@ const leaderName = () => (S.members[S.group?.owner]||{}).name || '團長';
 const prog = (uid,tid) => S.progress[`${uid}_${tid}`] || {};
 // 上一次段考留下來的任務：這次的衝刺表載入以後才算「舊的」
 const hasPlan = () => S.tasks.some(t=>t.date>=TEMPLATE.from);
-const isOldTask = t => !!t.date && t.date<TEMPLATE.from;
+const isOldTask = t => t.date ? t.date<TEMPLATE.from : (t.order||0)>1e12 && t.order<parseYmd(TEMPLATE.from).getTime();
+// 完成率、熟練度只算這次段考的任務（載入新衝刺表以後，從 0% 重新開始）
+const curTasks = () => hasPlan() ? S.tasks.filter(t=>!isOldTask(t)) : S.tasks;
+// 這個讀書社的倒數就是 TEMPLATE 這次段考：知道每天考什麼、考到哪一天
+const onPlanExam = () => S.group?.examDate===TEMPLATE.examDate;
+const examLast = () => onPlanExam() ? TEMPLATE.days.at(-1)[0] : S.group?.examDate||'';
+const examDaysTxt = () => TEMPLATE.days.map(([d,subs])=>`${+d.slice(5,7)}/${+d.slice(8)} ${subs.join('、')}`).join('；');
 const sortTasks = a => [...a].sort((x,y)=> (x.date||'9999').localeCompare(y.date||'9999') || (x.order||0)-(y.order||0));
 function memberStats(uid){
   const m=S.members[uid]||{}, today=ymd(), ws=weekStart();
@@ -2753,16 +2760,18 @@ function memberStats(uid){
   let week=0; for (let i=0;i<7;i++){ week += dm[addDays(ws,i)]||0; }
   let streak=0, d=today; if (!(dt[d]>0)) d=addDays(d,-1);
   while ((dt[d]||0)>0){ streak++; d=addDays(d,-1); }
-  const tids=S.tasks.map(t=>t.id); let done=0, mast=0;
+  const cur=curTasks(), tids=cur.map(t=>t.id); let done=0, mast=0;
+  // 上次段考拿到的「過半了啦／全清！」成就不會因為重新計算而消失
+  const olds=cur.length<S.tasks.length ? S.tasks.filter(isOldTask) : [], oldPct=olds.length ? olds.filter(t=>prog(uid,t.id).done).length/olds.length*100 : 0;
   tids.forEach(id=>{ const p=prog(uid,id); if(p.done) done++; mast+=p.mastery||0; });
   const maxDay=Math.max(0,...Object.values(dt));
   return { todayMin:dm[today]||0, todayTom:dt[today]||0, week, total:m.minutes||0, tomatoes:m.tomatoes||0, streak, maxDay,
-    done, totalTasks:tids.length, donePct: tids.length? Math.round(done/tids.length*100):0,
+    done, oldPct, totalTasks:tids.length, donePct: tids.length? Math.round(done/tids.length*100):0,
     mastPct: tids.length? Math.round(mast/(3*tids.length)*100):0, sm:m.sm||{}, dt };
 }
 function subjectStats(uid){
   const by={};
-  S.tasks.forEach(t=>{ const s=by[t.subject]=by[t.subject]||{total:0,done:0,mast:0}; const p=prog(uid,t.id); s.total++; if(p.done) s.done++; s.mast+=p.mastery||0; });
+  curTasks().forEach(t=>{ const s=by[t.subject]=by[t.subject]||{total:0,done:0,mast:0}; const p=prog(uid,t.id); s.total++; if(p.done) s.done++; s.mast+=p.mastery||0; });
   const order=[...subjNames(), ...Object.keys(by).filter(n=>!subjNames().includes(n))];
   return order.filter(n=>by[n]).map(n=>({name:n,...by[n]}));
 }
@@ -2978,7 +2987,7 @@ function viewHeader(){
   return `<div class="top"><button class="btn ghost sm" data-a="home" aria-label="回讀書社大廳">‹ 大廳</button><div class="brand grow" style="justify-content:center"><span class="grow" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center">${esc(g.name)}</span></div>${avatar(S.me.uid)}</div>
   ${S.api.mode==='demo'?`<div class="banner">示範模式：資料只存在這支手機。</div>`:''}
   ${g.theme==='tbd'?`<div class="banner">這個讀書社的角色還在設計中，先用番茄兵代打。</div>`:''}
-  ${S.view==='today' && left!=null ? `<div class="countdown"><div><div class="small muted">${esc(g.examName||'考試')}・${fmtDate(g.examDate)}</div><div style="font-weight:900">${TH().countdown}</div></div><div style="font-weight:900">${left>0?`<b>${left}</b>天`:left===0?'就是今天！衝！':'打完了，辛苦了！'}</div></div>`:''}`;
+  ${S.view==='today' && left!=null ? `<div class="countdown"><div><div class="small muted">${esc(g.examName||'考試')}・${fmtDate(g.examDate)}</div><div style="font-weight:900">${TH().countdown}</div></div><div style="font-weight:900">${left>0?`<b>${left}</b>天`:ymd()<=examLast()?(left===0?'就是今天！衝！':`第 ${1-left} 天，撐住！`):'打完了，辛苦了！'}</div></div>${onPlanExam() && ymd()<=examLast() ? `<div class="small" style="margin:8px 4px 0;font-weight:700">${TEMPLATE.days.filter(([d])=>d>=ymd()).map(([d,subs])=>`<div>${d===ymd()?'今天':fmtDate(d)}考 ${esc(subs.join('、'))}</div>`).join('')}</div>`:''}`:''}`;
 }
 // ----- 今天 -----
 function viewToday(){
@@ -3020,6 +3029,7 @@ function viewToday(){
   return `
   ${partyTop?partyCard():''}
   ${sleepCard()}
+  ${planCard()}
   ${!t?weeklyCard():''}
   ${!t?examCard():''}
   ${!t?noCharCard():''}
@@ -3030,6 +3040,7 @@ function viewToday(){
     : `<div class="small" style="margin-top:12px;font-weight:700">今日目標 ${Math.min(st.todayTom,goal)}／${goal} ${TH().cnt}・已讀 ${fmtMin(st.todayMin)}</div>
     <div class="goal">${Array.from({length:Math.max(goal,st.todayTom)},(_,i)=>`<span>${tomatoIcon(i<st.todayTom)}</span>`).join('')}</div>`}
   </div>
+  ${chalCard()}
   ${advCard()}
   ${partyTop?'':partyCard()}
   ${botCard()}
@@ -3266,6 +3277,12 @@ function missionHp(){ const n=(S.group?.members||[]).filter(u=>S.members[u]).len
 const isWeekend = (d=new Date()) => d.getDay()===0 || d.getDay()===6;
 const hasSport = () => subjNames().includes(SPORT.name);
 const DAILY_TIPS = [
+  {id:'exam', pri:1, show:()=>onPlanExam() && ymd()<=examLast(),
+    make:()=>{ const n=daysBetween(ymd(),TEMPLATE.examDate), st=memberStats(S.me.uid);
+      return {ic:'⏳', title:n>0?`第三次段考倒數 ${n} 天`:'第三次段考進行中', text:`${examDaysTxt()}。這次的任務完成 ${st.done}/${st.totalTasks}（${st.donePct}%）。`, btn:['看任務','dailyGo','tasks']}; }},
+  {id:'chal', pri:2, show:()=>chalList().some(c=>!c.todayN),
+    make:()=>{ const c=chalList().find(c=>!c.todayN);
+      return {ic:'🎯', title:`今天記得複習${c.sub}`, text:`你說過要挑戰${c.sub}。${c.tip}`, btn:['去複習','dailyGo','today']}; }},
   {id:'adv', pri:3, show:()=>advOn() && (ymd()<=ADV_TO || ADV_DAYS.some(advReady)),
     make:()=>({ic:'🎄', title:'聖誕跨年拆驚喜', text:`每天第一${TH().cnt}可以拆一格，拆滿 ${ADV_NEED} 格送六七聖誕帽。你已經拆了 ${advCount(S.me.uid)} 格。`, btn:['去看看','dailyGo','today']})},
   {id:'party', pri:4, show:()=>ymd()>=PARTY_FROM && minOf(Date.now())<PARTY_END,
@@ -3294,7 +3311,7 @@ const DAILY_TIPS = [
     make:()=>{ const h=new Date().getHours(), next=(h<6||(h===6&&new Date().getMinutes()<7))?'6:07':(h<18||(h===18&&new Date().getMinutes()<7))?'18:07':'明天 6:07';
       return {ic:'🙌', title:`下一次六七時刻：${next}`, text:'那一分鐘完成的番茄鐘，必掉稀有空投。'}; }},
 ];
-const DAILY_MAX=3;
+const DAILY_MAX=4;
 const dailyKey = () => `tg-daily:${S.me?.uid}:${S.gid}`;
 function dailyReady(){ const L=S.loaded||{}; return L.chars && L.sends && L.sessions && L.members && S.group; }
 function checkDaily(){
@@ -3356,7 +3373,7 @@ function viewGarden(){
   const badges=[
     ['🌱',bb?'第一顆珍珠':'第一滴汁',`得到第一${U}`,army.length>=1],['🪖',bb?'一小杯':'十兵成軍',`收集 10 ${U}`,army.length>=10],['⚔️',bb?'一大杯':'番茄連隊',`收集 50 ${U}`,army.length>=50],['👑',bb?'珍珠星海':'百番大軍',`收集 100 ${U}`,army.length>=100],
     ['🪑',bb?'認真小幫手':'屁股黏椅子','連續 3 天',st.streak>=3],['🦾',bb?'超級持之以恆':'鋼鐵屁股','連續 7 天',st.streak>=7],['🎯',bb?'今日任務達成':'今日 KPI','達成今日目標',st.todayTom>=S.settings.goal],['🤖',bb?'珍珠製造機':'人形番茄機',`單日 8 ${U}`,st.maxDay>=8],
-    ['🍱','全科雜食者','每一科都讀過',allSubj],['✅','過半了啦','任務完成一半',st.donePct>=50],['🏁','全清！','任務全部完成',st.totalTasks>0&&st.done===st.totalTasks],['🔥','熟到爛掉','熟練度 80%',st.mastPct>=80],
+    ['🍱','全科雜食者','每一科都讀過',allSubj],['✅','過半了啦','任務完成一半',st.donePct>=50||st.oldPct>=50],['🏁','全清！','任務全部完成',(st.totalTasks>0&&st.done===st.totalTasks)||st.oldPct===100],['🔥','熟到爛掉','熟練度 80%',st.mastPct>=80],
     ['💰','中樂透',`抽到${rareInfo({rare:'gold'}).name}`,!!cnt.gold],['🌈','傳說降臨',`抽到${rareInfo({rare:'rainbow'}).name}`,!!cnt.rainbow],[T_.failIc,bb?'一次都沒被吸走':'零番茄醬',`10 ${U}以上沒放棄過`,army.length>=10&&!ketchupRaw],
     ['🙌','六七！',`抽到${rareInfo({rare:'67'}).name}`,!!cnt['67']],['🗿','六七大帝',`收集滿 67 ${U}`,army.length>=67],['🎁','空投獵人','收集 10 個空投',giftTotal>=10],
     ['🧬',bb?'神奇變身':'基因工程師','遇到 3 次意外狀況',army.filter(s=>s.mut).length>=3],['🎁','送禮達人','送出第一個禮物',(S.sends||[]).some(x=>x.from===S.me.uid)],
@@ -3499,7 +3516,7 @@ function exTerm(d=new Date()){ const y=d.getFullYear()-1911, m=d.getMonth()+1; r
 // 猜這次是第幾次段考：讀書社的考試名稱有寫就照它，不然看日期
 function exGuess(d=new Date()){
   const nm=S.group?.examName||'', k=/第[一1]次/.test(nm)?'e1':/第[二2]次/.test(nm)?'e2':/第[三3]次/.test(nm)?'e3':/模擬/.test(nm)?'mock':'';
-  if (k && (!S.group?.examDate || S.group.examDate<=ymd(d))) return k;
+  if (k && (!S.group?.examDate || (onPlanExam() ? examLast()<ymd(d) : S.group.examDate<=ymd(d)))) return k;
   if (k==='e3' && d.getMonth()===0) return 'e2'; // 1 月、第三次段考還沒考：上一次是第二次
   const m=d.getMonth()+1, md=m*100+d.getDate();
   if (m>=8 || m===1) return md>=1120 ? 'e2' : (m===1 && md>=112) ? 'e3' : m===1 ? 'e2' : 'e1';
@@ -3521,6 +3538,7 @@ async function loadExams(force){
 // 今天頁：還沒填這次段考，就出現提醒卡
 function examCard(){
   if (!S.me || S.guest || !S.exams || lsGet(exKey())) return '';
+  if (onPlanExam() && S.group.examDate<=ymd() && ymd()<=examLast()) return ''; // 段考那幾天先不問成績
   const id=exId(exTerm(), exGuess()); if (S.exams[id]) return '';
   const nm=(EXAMS.find(x=>x[0]===exGuess())||[])[1];
   return `<div class="card" style="background:#e8f4ff"><div class="row" style="gap:12px;align-items:center">
@@ -3528,6 +3546,54 @@ function examCard(){
     <div class="grow"><h2 style="margin:0">${nm}打完了！來寫戰後檢討報告</h2>
       <p class="small" style="margin:4px 0 0">🔒 分數和排名<b>只有你自己看得到</b>，隊友只會看到你「下次要挑戰的科目」。大部分用點的，2 分鐘搞定。</p></div></div>
     <div class="row" style="gap:8px;margin-top:10px"><button class="btn yellow grow" data-a="exOpen">開始填</button><button class="btn ghost sm" style="flex:none" data-a="exLater">今天先不要</button></div></div>`;
+}
+// ---------- 挑戰科目：今天頁提醒複習＋小建議 ----------
+// 科目取自成績單填的「下次要挑戰的科目」（members.challenge）。建議每天輪一個，換段考範圍時更新 STUDY_TIPS。
+const CHAL_MAP = {'自然':['生物'], '社會':['歷史','地理','公民'], '國語':['國文'], '英語':['英文'], 'ESL':['英文']};
+const STUDY_TIPS = {
+  '國文':['默寫先看一句、蓋起來寫一句。L7 分兩半背，隔天再整課默一次。','字音字形只練會寫錯的字，隔天再考自己一次。','請家人抽問 10 個注釋，說不出來的打星號，明天先看星號。','寫卷子先圈出題目問的是「正確」還是「錯誤」，再看選項。'],
+  '英文':['單字一次 10 個：看中文拼英文，錯的打星號，隔天只考星號。','課文唸出聲 2 遍，再不看翻譯，說說看每一句的意思。','U5、U6 的每個文法，自己造 2 個句子。','閱讀題先看題目再讀文章，找到答案就在那一句畫線。'],
+  '數學':['每題寫完，把答案代回題目檢查一次。','應用題先寫「設 x 是什麼」再列式，卡住就畫圖或列表。','錯題遮住答案重寫，隔兩天再寫一次，連對兩次才算過關。','去分母時每一項都要乘；括號前是負號，裡面每一項都要變號。'],
+  '生物':['拿白紙畫反射路徑和泌尿系統，畫完再對課本，用紅筆補漏掉的。','激素整理成三欄：哪個腺體、什麼激素、做什麼事。','血糖和體溫各說一次：太高時身體怎麼做？太低時怎麼做？','圖表題先看橫軸、縱軸是什麼，再看選項。'],
+  '歷史':['自己做一張年代表，蓋住課本把順序說一遍。','每個事件說三句話：為什麼發生、發生什麼、後來怎樣。','日治時期的政治、經濟、社會各整理半頁，用自己的話寫。','史料題先圈年份、人名、地名，再判斷是哪個時期。'],
+  '地理':['第 5、6 章的每張圖說一次：這張圖在講什麼？最高和最低在哪裡？','拿空白臺灣地圖，蓋住課本把重點填上去。','名詞用自己的話解釋一次，說不出來的再回去看課本。','錯題旁邊註明是「看錯圖」還是「忘記內容」，忘記的先補。'],
+  '公民':['很像的名詞寫成左右兩欄，各用一句話說怎麼分辨。','先圈題目的方向字：正確、錯誤、不包括。','法規題先問：誰對誰？在哪裡發生？','每一課講給家人聽 1 分鐘，卡住的地方就是要再讀的地方。']
+};
+const TIPS_ANY=['讀完蓋起來，用自己的話說一次重點。','錯題隔天再寫一次，連對兩次才算過關。'];
+function chalList(){
+  if (!S.me || S.guest || !S.group || !onPlanExam() || ymd()>=examLast()) return [];
+  const c=challengeOf(S.members[S.me.uid]); if (!c) return [];
+  const today=ymd(), dayNo=Math.max(0,daysBetween(TEMPLATE.from,today));
+  return c.subs.slice(0,EX_CH_MAX).map(sub=>{
+    const names=CHAL_MAP[sub]||[sub], esl=sub==='ESL';
+    const days=TEMPLATE.days.filter(([,subs])=>names.some(n=>subs.includes(esl?'ESL':n))).map(([d])=>d);
+    const tasks=sortTasks(curTasks().filter(t=>names.includes(t.subject) && (!esl||/ESL/.test(t.title))));
+    const undone=tasks.filter(t=>!prog(S.me.uid,t.id).done);
+    // 先挑今天的，再挑欠著的，最後才是之後的
+    const next=undone.find(t=>t.date===today) || undone.find(t=>t.date<today) || undone[0];
+    const tips=(names.length>1 && next ? [next.subject] : names).flatMap(n=>STUDY_TIPS[n]||[]); // 社會有三科：建議跟著下一個任務的科目 if(!tips.length) tips.push(...TIPS_ANY);
+    const mine=(S.sessions||[]).filter(s=>s.tomato && names.includes(s.subject)), from=addDays(today,-6);
+    return {sub, day:days.find(d=>d>today)||'', over:days.length>0 && days.every(d=>d<=today), total:tasks.length, done:tasks.length-undone.length, next,
+      todayN:mine.filter(s=>s.date===today).length, weekN:mine.filter(s=>(s.date||'')>=from).length, tips, tip:tips[dayNo%tips.length]};
+  }).filter(c=>!c.over);
+}
+function chalCard(){
+  const L=chalList(); if (!L.length) return '';
+  return `<div class="card" style="background:#fff3d6"><h2>🎯 你要挑戰的科目</h2>
+    ${L.map(c=>`<div style="margin-top:12px;padding-top:10px;border-top:2px dashed #d8cfb4">
+      <div class="row wrap" style="gap:6px">${chip(c.sub)}<span class="small" style="font-weight:700">${c.day?`${fmtDate(c.day)}考・`:''}任務 ${c.done}/${c.total}・最近 7 天 ${c.weekN} ${TH().cnt}</span></div>
+      <p class="small" style="margin:6px 0 0">${c.todayN?`今天已經讀了 ${c.todayN} ${TH().cnt}，很好！`:c.next?`今天還沒讀，先做這個：<b>${esc(c.next.title)}</b>`:'任務都做完了，再看一次錯題吧。'}</p>
+      ${!c.todayN && c.next && !S.timer?`<button class="btn yellow sm" style="margin-top:6px" data-a="startTask" data-id="${c.next.id}">現在讀這個</button>`:''}
+      <p class="small" style="margin:8px 0 0">💡 <b>今天試試看：</b>${esc(c.tip)}</p>
+      ${c.tips.length>1?`<details class="small" style="margin-top:4px"><summary>▸ 其他複習方法（點開）</summary><ul style="margin:6px 0 0;padding-left:20px">${c.tips.filter(t=>t!==c.tip).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>`:''}
+    </div>`).join('')}</div>`;
+}
+// 團長：新的衝刺表還沒載入時，今天頁放一個按鈕
+function planCard(){
+  if (!S.me || S.guest || !isLeader() || themeKey()!=='tomato' || hasPlan() || ymd()<TEMPLATE.from || ymd()>TEMPLATE.days.at(-1)[0]) return '';
+  return `<div class="card" style="background:#eafbe7"><h2>📋 ${esc(TEMPLATE.name)}的任務準備好了</h2>
+    <p class="small" style="margin:4px 0 0">${TEMPLATE_N} 個小任務（${TEMPLATE.span}）。團長按一次，全社都會看到，倒數和完成率也會重新開始。</p>
+    <button class="btn yellow block" style="margin-top:10px" data-a="template">開始第三次段考衝刺</button></div>`;
 }
 // 遠征頁：大家下次要挑戰的科目
 function challengeOf(m){ const c=m?.challenge; return c && Array.isArray(c.subs) && c.subs.length ? c : null; }
@@ -3848,7 +3914,7 @@ function buildGuestSummary(){
     if (m.studying && m.studying.endsAt>now) lives.push({subject:m.studying.subject||'', endsAt:m.studying.endsAt});
   });
   const by={};
-  S.tasks.forEach(t=>{ const s=by[t.subject]=by[t.subject]||{total:0,done:0}; s.total++; uids.forEach(u=>{ if(prog(u,t.id).done) s.done++; }); });
+  curTasks().forEach(t=>{ const s=by[t.subject]=by[t.subject]||{total:0,done:0}; s.total++; uids.forEach(u=>{ if(prog(u,t.id).done) s.done++; }); });
   const order=[...subjNames(), ...Object.keys(by).filter(n=>!subjNames().includes(n))];
   const subj=order.filter(n=>by[n]).map(n=>({name:n, total:by[n].total, pct:uids.length?Math.round(by[n].done/(by[n].total*uids.length)*100):0}));
   return { gid:S.gid, name:g.name||'', theme:g.theme||'tomato', subjects:clubSubjects(), examName:g.examName||'', examDate:g.examDate||'',
