@@ -264,89 +264,117 @@ const LEVELS = [
   {min:0,name:'番茄醬預備役'},{min:5,name:'番茄籽'},{min:15,name:'小番茄'},{min:30,name:'番茄炒蛋'},
   {min:50,name:'番茄大將軍'},{min:80,name:'番茄元帥'},{min:120,name:'番茄之神'},{min:200,name:'宇宙番茄霸主'}
 ];
+// 段考衝刺表：每次段考換這一份。examDate＝考試第一天；年份照考試日期自動判斷，所以可以跨年。
+// 考程：1/18 國文、地理、英文；1/19 生物、數學、ESL、歷史；1/20 公民。最後三天照這個順序收尾。
+// from＝這份計畫的第一天，載入以後，更早沒做完的任務會收合起來，不再算欠債。
 const TEMPLATE = {
-  name:'國一第二次段考', examDate:'2026-12-02',
-  lines:`11/16 英｜字彙書 U1 第一字義＋例句；80 個勾選字第 1 批
-11/16 數｜2-2 課本觀念重讀＋例題重算
-11/16 生｜葉片構造、光合作用：讀課本、看圖
-11/16 生｜對應的作業本／習作，圈出不懂的地方
-11/17 國｜L4 字音字形手寫重點寫一遍
-11/17 數｜2-3 最大公因數、最小公倍數：短除法＋標準分解式
-11/17 英｜L3 課文朗讀；文法：祈使句、Let's、can
-11/17 公｜第 1 課：國民與公民、國籍取得
-11/18 英｜字彙書 U2；80 個勾選字第 2 批
-11/18 數｜公因數、公倍數應用問題
-11/18 歷｜ch.4 讀課本，自己做年代表
-11/18 地｜第 3 章：內營力 vs 外營力、等高線圖判讀
-11/19 國｜L5 字音字形；默寫《早發白帝城》
-11/19 數｜指數、正負分數四則、指數律
-11/19 生｜植物物質運輸、動物消化系統
-11/19 英｜L4 課文；文法：人稱代名詞、what day／what time
-11/21 英｜字彙書 U3；80 個勾選字第 3 批
-11/21 數｜一元一次式：文字符號代表數、化簡
-11/21 數｜一元一次式應用題：依題意列式
-11/21 國｜L4 課文＋習作＋「閱讀萬花筒」
-11/21 國｜L5 課文＋習作
-11/21 生｜循環系統：自己畫出血液循環路徑
-11/21 歷｜ch.5：清代行政區劃 5 次變化
-11/21 歷｜ch.6：開港、進出口商品變化
-11/21 地｜第 4 章：沙岸 vs 岩岸、四種海岸、離島
-11/21 公｜第 2 課：性別刻板印象／偏見／歧視、性別三法
-11/21 生｜免疫系統；複習植物運輸
-11/21 英｜文法：時間介係詞、現在進行式；大家說英語第 1–2 篇
-11/22 國｜L6 字音字形；默寫《塞下曲》
-11/22 國｜L6 課文＋習作；語二
-11/22 公｜第 3 課：血親／姻親、親等、家庭型態
-11/22 英｜大家說英語第 3–4 篇；Review 2
-11/23 英｜80 個勾選字全部自我小考
-11/23 數｜2-2、2-3 作業、講義錯題重做
-11/23 數｜指數、負數四則混合題
-11/23 生｜考前必殺卷 #1（限時）＋訂正
-11/24 國｜L4–L6 字音字形自我測驗
-11/24 國｜自學二＋P.170 文意驗收站；百中成語篇 P.27
-11/24 數｜一元一次式應用題 10 題
-11/24 英｜L3 習作／考卷錯題訂正
-11/25 英｜字彙書 U1–U3 第一字義自我小考
-11/25 數｜整合題（混合各節）
-11/25 歷｜手冊＋小考卷錯題；年號順序、一府二鹿三艋舺
-11/25 地｜手冊＋小考卷；空白地圖填地形、海岸、離島
-11/26 國｜默寫自考：L4、早發白帝城、塞下曲
-11/26 國｜語二＋「形音義伸展秀」
-11/26 生｜考前必殺卷 #2＋訂正
-11/26 英｜L4 習作／考卷錯題；大家說英語重點句
-11/28 英｜單字打星號的重考
-11/28 數｜模擬卷限時 60 分（上半）
-11/28 數｜模擬卷（下半）＋對答案
-11/28 數｜訂正錯題，寫進錯題本
-11/28 生｜實驗步驟、目的與結果判讀
-11/28 生｜圖表題：器官、血管、維管束辨認
-11/28 國｜L4–L6 課內題（課本題、習作、單元卷）
-11/28 國｜單元卷錯題訂正
-11/28 英｜英文考卷／模擬題（含閱讀題）
-11/28 英｜訂正；文法 7 點每點自己出 2 題
-11/28 歷｜ch.4–6 同時代事件整合表
-11/28 地｜等高線、分層設色、剖面圖、衛星影像判讀
-11/29 公｜手冊＋單元卷再做一次，錯題釐清
-11/29 歷｜單元卷再做一次
-11/29 地｜單元卷再做一次
-11/29 社｜歷地公錯題總整理（一張 A4）
-11/29 國｜成語篇；詞語關係題
-11/29 英｜大家說英語 4 篇重讀＋課文朗讀
-11/29 數｜錯題本重做
-11/29 生｜錯題本重做
-11/30 英｜80 個勾選字最後一輪
-11/30 生｜必殺卷錯題；循環／消化圖再畫一次
-11/30 歷｜年代、因果、圖表快速複習
-11/30 地｜地圖快速複習
-12/01 國｜默寫＋字音字形最後一次
-12/01 公｜第 1–3 課重點＋錯題
-12/01 數｜只看錯題本，不做新題
-12/01 國｜成語、語文常識、課文注釋
-12/02 英｜80 個勾選字＋文法 7 點
-12/02 生｜錯題＋構造圖
-12/02 歷｜年號、行政區劃、港口
-12/02 地｜五大地形、海岸、離島`
+  name:'國一第三次段考', examDate:'2027-01-18', from:'2026-12-30', span:'12/30–1/19',
+  lines:`12/30 英｜字彙書 U4 第一字義＋例句
+12/30 數｜B1 3-2 一元一次方程式：課本例題重算，答案代回檢查
+12/30 生｜4-1 神經系統：讀課本、自己畫反射路徑
+12/30 國｜L7 字音字形；默寫 L7 前半
+12/31 國｜默寫 L7 後半，再整課默一次
+12/31 數｜B1 3-2 去括號、去分母：每一項都要乘
+1/02 英｜字彙書 U5 第一字義＋例句
+1/02 數｜B1 3-3 應用問題：先寫 x 代表什麼，再列式
+1/02 數｜B1 3-3 應用問題：速率、濃度、人數重疊
+1/02 國｜L7 課文＋習作
+1/02 生｜4-2 內分泌系統：做一張「腺體、激素、功能」表
+1/02 生｜4-3 生物的感應：讀課本＋習作
+1/02 英｜課本 U5 單字＋課文朗讀
+1/02 英｜課本 U5 文法＋習作
+1/02 歷｜B2 第 1 章 日治時期的政治：讀課本，自己做年代表
+1/02 地｜第 5 章：讀課本，重點畫成一張圖
+1/02 公｜第 4 課：讀課本，圈出容易混的名詞
+1/02 英｜大家說英語 12/1–12/12：單字＋重點句
+1/03 國｜L8 字音字形；默寫《從軍行》
+1/03 國｜L8 課文＋習作
+1/03 數｜B2 1-1 二元一次方程式：化簡、代入求值
+1/03 生｜5-1 體溫的恆定、5-2 呼吸與氣體的恆定
+1/03 歷｜B2 第 1 章：手冊＋習作，圈出不懂的地方
+1/03 英｜ESL 拉伸 1B 單元 7：單字＋課文
+1/03 地｜第 5 章：習作＋圖表判讀
+1/03 數｜B1 3-2、3-3 習作和考卷錯題重做
+1/04 英｜字彙書 U6 第一字義＋例句
+1/04 數｜B2 1-1 找正整數解：一組一組列完
+1/04 生｜5-3 血糖的恆定：哪個激素讓血糖上升、哪個下降
+1/04 公｜第 5 課：讀課本，圈出容易混的名詞
+1/05 國｜L9 字音字形；默寫《遊子吟》
+1/05 數｜B2 ch6 垂直、中垂線、線對稱圖形
+1/05 英｜大家說英語 12/14–12/31：單字＋重點句
+1/05 歷｜B2 第 2 章 日治時期的經濟：讀課本，整理成表
+1/06 英｜課本 U6 單字＋課文朗讀
+1/06 數｜B2 ch6 三視圖：前視、右視、上視各畫一次
+1/06 生｜5-4 排泄作用與水分的恆定：自己畫泌尿系統
+1/06 地｜第 6 章：讀課本，重點畫成一張圖
+1/07 國｜L9 課文＋習作
+1/07 數｜B2 1-1、ch6 習作錯題重做
+1/07 歷｜B2 3-1：讀課本，接著補年代表
+1/07 英｜ESL 拉伸 1B 單元 8：單字＋課文
+1/09 英｜字彙書 U4–U6 自我小考，錯的打星號
+1/09 數｜全範圍模擬卷限時 60 分（上半）
+1/09 數｜全範圍模擬卷（下半）＋對答案
+1/09 國｜L10 字音字形＋課文
+1/09 國｜L10 習作；自學三
+1/09 生｜他校複習卷 #1（限時）
+1/09 生｜他校複習卷 #1 訂正，寫進錯題本
+1/09 英｜課本 U6 文法＋習作；Review 3
+1/09 公｜第 6 課：讀課本，圈出容易混的名詞
+1/09 地｜第 6 章：習作＋圖表判讀
+1/09 英｜ESL 拉伸 1B 單元 9：單字＋課文
+1/09 歷｜手冊＋小考卷錯題
+1/10 數｜全範圍模擬卷訂正，寫進錯題本
+1/10 國｜百中成語篇 P.28；L7–L10 課文注釋
+1/10 英｜大家說英語 1/1–1/9：單字＋重點句
+1/10 地｜手冊＋小考卷錯題
+1/10 歷｜他校複習卷 #1＋訂正
+1/10 公｜手冊＋小考卷錯題
+1/10 國｜他校複習卷 #1（限時）
+1/10 國｜他校複習卷 #1 訂正，寫進錯題本
+1/11 英｜單字打星號的重考
+1/11 數｜他校複習卷 #1（限時）
+1/11 生｜圖表題：神經、激素、泌尿構造辨認
+1/11 公｜他校複習卷 #1＋訂正
+1/12 國｜默寫自考：L7 全、從軍行、遊子吟
+1/12 數｜他校複習卷 #1 訂正，寫進錯題本
+1/12 英｜他校複習卷 #1（含閱讀題）
+1/12 地｜他校複習卷 #1＋訂正
+1/13 英｜他校複習卷 #1 訂正；文法每點自己出 2 題
+1/13 數｜一元一次方程式應用題 10 題
+1/13 生｜他校複習卷 #2＋訂正
+1/13 歷｜B2 1-1 到 3-1 年代＋因果整合表
+1/14 國｜L7–L10 字音字形自我測驗
+1/14 數｜二元一次方程式、線對稱、三視圖混合題
+1/14 英｜大家說英語 1/11–1/17：單字＋重點句
+1/14 英｜ESL 單元 7–9 習作錯題
+1/16 英｜字彙書 U4–U6＋課本單字總測驗
+1/16 數｜他校複習卷 #2 限時 60 分（上半）
+1/16 數｜他校複習卷 #2（下半）＋對答案
+1/16 數｜他校複習卷 #2 訂正，寫進錯題本
+1/16 生｜他校複習卷 #3＋訂正
+1/16 國｜他校複習卷 #2（限時）
+1/16 國｜他校複習卷 #2 訂正；詞語關係題
+1/16 英｜他校複習卷 #2（含閱讀題）
+1/16 英｜他校複習卷 #2 訂正
+1/16 歷｜他校複習卷 #2＋訂正
+1/16 地｜他校複習卷 #2＋訂正
+1/16 公｜他校複習卷 #2＋訂正
+1/17 社｜歷地公錯題總整理（一張 A4）
+1/17 生｜錯題本重做
+1/17 英｜ESL 單元 7–9 單字總複習
+1/17 英｜大家說英語重點句＋課文朗讀
+1/17 國｜默寫＋字音字形最後一次
+1/17 地｜第 5–6 章圖表＋錯題
+1/17 英｜字彙書 U4–U6、打星號單字；文法錯題
+1/17 國｜成語 P.28、課文注釋
+1/18 生｜錯題＋構造圖
+1/18 數｜只看錯題本，不做新題
+1/18 英｜ESL 單元 7–9 句型＋錯題
+1/18 歷｜年代、因果快速複習＋錯題
+1/19 公｜第 4–6 課重點
+1/19 公｜錯題＋容易混的名詞`
 };
+const TEMPLATE_N = TEMPLATE.lines.split('\n').length;
 
 // ---------- 是否被嵌在別的網頁裡 ----------
 let EMBED=false; try { EMBED = window.self!==window.top; } catch { EMBED=true; }
@@ -385,18 +413,17 @@ const lsDel = k => { try { localStorage.removeItem(k); } catch {} };
 function toast(msg){ const t=$('#toast'); if(EMBED) t.style.top=(window.scrollY+80)+'px'; t.textContent=msg; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),2200); }
 function randCode(){ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<6;i++) s+=A[Math.floor(Math.random()*A.length)]; return s; }
 
-// 解析「11/16 英｜內容」這種格式
-function parseLines(text, baseYear){
-  const out=[]; const now=new Date();
+// 解析「11/16 英｜內容」這種格式。沒寫年份時，選離 near（考試日期，沒有就用今天）最近的那一年
+function parseLines(text, near){
+  const out=[]; const ref=near||ymd(), y0=+ref.slice(0,4);
   for (let raw of String(text).split(/\r?\n/)) {
     let line = raw.trim(); if (!line) continue;
     let date='';
     let m = line.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})\s*/);
     if (m) { date=`${m[1]}-${pad(m[2])}-${pad(m[3])}`; line=line.slice(m[0].length); }
     else if ((m = line.match(/^(\d{1,2})[/.](\d{1,2})(?:\s*[（(][^）)]*[）)])?\s*/))) {
-      let y = baseYear || now.getFullYear();
-      let d = `${y}-${pad(m[1])}-${pad(m[2])}`;
-      if (!baseYear && (parseYmd(d) - now) < -200*86400000) d = `${y+1}-${pad(m[1])}-${pad(m[2])}`;
+      const md=`${pad(m[1])}-${pad(m[2])}`, gap=y=>Math.abs(daysBetween(ref,`${y}-${md}`));
+      const d=`${[y0,y0-1,y0+1].reduce((a,b)=>gap(b)<gap(a)?b:a)}-${md}`;
       date=d; line=line.slice(m[0].length);
     }
     let subject='其他';
@@ -2580,7 +2607,7 @@ function makeLocalAPI(){
   const ME={uid:'me', name:'我', photo:'', email:'me@example.com', google:true};
   function seed(){
     const gid='DEMO01', tasks={}, progress={};
-    parseLines(TEMPLATE.lines, 2026).forEach((t,i)=>{ tasks['t'+i]={...t, order:i, createdBy:'me'}; });
+    parseLines(TEMPLATE.lines, TEMPLATE.examDate).forEach((t,i)=>{ tasks['t'+i]={...t, order:i, createdBy:'me'}; });
     const ids=Object.keys(tasks), today=ymd();
     const friendDays = (n,base) => { const dm={},dt={}; for(let i=0;i<5;i++){ const d=addDays(today,-i); const k=Math.max(0,base-i%3); dt[d]=k; dm[d]=k*25; } return {dm,dt}; };
     const f1=friendDays(5,4), f2=friendDays(5,2), f3=friendDays(5,3);
@@ -2716,6 +2743,9 @@ const myFocus = () => Math.min(FOCUS_MAX, Math.max(FOCUS_MIN, parseInt(S.setting
 const focusMin = () => Math.max(myFocus(), clubMinFocus());
 const leaderName = () => (S.members[S.group?.owner]||{}).name || '團長';
 const prog = (uid,tid) => S.progress[`${uid}_${tid}`] || {};
+// 上一次段考留下來的任務：這次的衝刺表載入以後才算「舊的」
+const hasPlan = () => S.tasks.some(t=>t.date>=TEMPLATE.from);
+const isOldTask = t => !!t.date && t.date<TEMPLATE.from;
 const sortTasks = a => [...a].sort((x,y)=> (x.date||'9999').localeCompare(y.date||'9999') || (x.order||0)-(y.order||0));
 function memberStats(uid){
   const m=S.members[uid]||{}, today=ymd(), ws=weekStart();
@@ -2955,7 +2985,8 @@ function viewToday(){
   const st=memberStats(S.me.uid), goal=S.settings.goal;
   const today=ymd();
   const todays = sortTasks(S.tasks.filter(t=>t.date===today));
-  const overdue = sortTasks(S.tasks.filter(t=>t.date && t.date<today && !prog(S.me.uid,t.id).done));
+  const oldGone=hasPlan();
+  const overdue = sortTasks(S.tasks.filter(t=>t.date && t.date<today && !(oldGone && isOldTask(t)) && !prog(S.me.uid,t.id).done));
   const t=S.timer;
   const subjOpts = subjOptions(t?.subject);
   const pickTasks = [...todays, ...overdue].filter(x=>!prog(S.me.uid,x.id).done);
@@ -3030,6 +3061,7 @@ function viewTasks(){
   const subs=[...new Set(S.tasks.map(t=>t.subject))];
   let list=sortTasks(S.tasks.filter(t=>f==='全部'||t.subject===f));
   if (!S.taskShowDone) list=list.filter(t=>!prog(S.me.uid,t.id).done);
+  const olds=hasPlan() ? list.filter(isOldTask) : []; if (olds.length) list=list.filter(t=>!isOldTask(t));
   const groups={}; list.forEach(t=>{ (groups[t.date||'']=groups[t.date||'']||[]).push(t); });
   const keys=Object.keys(groups).sort((a,b)=>(a||'9999').localeCompare(b||'9999'));
   const st=memberStats(S.me.uid);
@@ -3044,6 +3076,7 @@ function viewTasks(){
   </div>
   ${keys.length? keys.map(k=>`<div class="card" style="padding-top:6px"><div class="datehead ${k===today?'today':''}">${k?fmtDate(k):'未排日期'}${k===today?'<span class="chip" style="background:var(--tomato)">今天</span>':''}</div>${groups[k].map(x=>taskRow(x,{})).join('')}</div>`).join('')
     : `<div class="card empty">還沒有任務。用下面的表單輸入考試範圍吧！</div>`}
+  ${olds.length?`<div class="card"><details><summary class="row between"><h2>上次段考的任務（${olds.length}）</h2><span class="small">展開</span></summary>${olds.map(x=>taskRow(x,{showDate:true})).join('')}</details></div>`:''}
   <div class="card" id="add">
     <h2>新增考試範圍</h2>
     <div class="seg" style="margin-top:10px"><button class="${S.addMode==='one'?'on':''}" data-a="addmode" data-v="one">一筆一筆</button><button class="${S.addMode==='bulk'?'on':''}" data-a="addmode" data-v="bulk">整批貼上</button></div>
@@ -3055,7 +3088,7 @@ function viewTasks(){
       <p class="small muted" style="margin:10px 0 6px">一行一個任務：<b>日期 科目｜內容</b>（日期可省略）。<br>例：<code>11/16 數｜2-2 例題重算</code></p>
       <textarea id="nbulk" data-keep="nbulk" placeholder="11/16 英｜字彙書 U1&#10;11/16 數｜2-2 課本例題&#10;生｜光合作用看圖"></textarea>
       <button class="btn block" style="margin-top:10px" data-a="addBulk">全部加入</button>
-      <button class="btn soft block" style="margin-top:8px" data-a="template">載入「國一第二次段考」衝刺表（80 項）</button>`}
+      <button class="btn soft block" style="margin-top:8px" data-a="template">載入「${TEMPLATE.name}」衝刺表（${TEMPLATE_N} 項）</button>`}
   </div>`;
 }
 
@@ -3467,6 +3500,7 @@ function exTerm(d=new Date()){ const y=d.getFullYear()-1911, m=d.getMonth()+1; r
 function exGuess(d=new Date()){
   const nm=S.group?.examName||'', k=/第[一1]次/.test(nm)?'e1':/第[二2]次/.test(nm)?'e2':/第[三3]次/.test(nm)?'e3':/模擬/.test(nm)?'mock':'';
   if (k && (!S.group?.examDate || S.group.examDate<=ymd(d))) return k;
+  if (k==='e3' && d.getMonth()===0) return 'e2'; // 1 月、第三次段考還沒考：上一次是第二次
   const m=d.getMonth()+1, md=m*100+d.getDate();
   if (m>=8 || m===1) return md>=1120 ? 'e2' : (m===1 && md>=112) ? 'e3' : m===1 ? 'e2' : 'e1';
   return md>=615 ? 'e3' : md>=501 ? 'e2' : 'e1';
@@ -4521,12 +4555,19 @@ document.addEventListener('click', async e=>{
     case 'addmode': S.addMode=el.dataset.v; render(); break;
     case 'addOne': { const title=val('ntitle'); if(!title) return toast('請輸入任務內容'); await S.api.addTasks(S.gid,S.me.uid,[{subject:$('#nsubj').value,title,date:val('ndate')}]); $('#ntitle').value=''; toast('新增了！'); break; }
     case 'addBulk': {
-      const year = S.group.examDate ? +S.group.examDate.slice(0,4) : null;
-      const list=parseLines($('#nbulk').value, year); if(!list.length) return toast('沒有讀到任務，檢查一下格式');
+      const list=parseLines($('#nbulk').value, S.group.examDate>=ymd() ? S.group.examDate : ''); if(!list.length) return toast('沒有讀到任務，檢查一下格式');
       el.disabled=true; await S.api.addTasks(S.gid,S.me.uid,list); $('#nbulk').value=''; toast(`加入了 ${list.length} 個任務`); break;
     }
-    case 'template': confirmBox(`把「${TEMPLATE.name}」11/16–12/2 的 80 個任務加進這個群組？`,'confirmTemplate'); break;
-    case 'confirmTemplate': { closeModal(); toast('加入中…'); await S.api.addTasks(S.gid,S.me.uid,parseLines(TEMPLATE.lines,2026)); if(!S.group.examDate) await S.api.updateGroup(S.gid,{examName:TEMPLATE.name,examDate:TEMPLATE.examDate}); toast('80 個任務加好了！'); break; }
+    case 'template': confirmBox(`把「${TEMPLATE.name}」${TEMPLATE.span} 的 ${TEMPLATE_N} 個任務加進這個群組？全社都會看到。`,'confirmTemplate'); break;
+    case 'confirmTemplate': {
+      closeModal();
+      // 已經有的（同一天、同樣內容）跳過，按兩次也不會重複
+      const has=new Set(S.tasks.map(t=>`${t.date}|${t.title}`)), list=parseLines(TEMPLATE.lines,TEMPLATE.examDate).filter(t=>!has.has(`${t.date}|${t.title}`));
+      if (list.length) { toast('加入中…'); await S.api.addTasks(S.gid,S.me.uid,list); }
+      // 倒數日期還沒設，或還停在上一次段考，就換成這一次
+      if ((S.group.examDate||'')<TEMPLATE.from) await S.api.updateGroup(S.gid,{examName:TEMPLATE.name,examDate:TEMPLATE.examDate});
+      toast(list.length ? `${list.length} 個任務加好了！` : '這份衝刺表已經加過了'); break;
+    }
     case 'fsort': S.friendSort=el.dataset.v; render(); break;
     case 'copy': { const v=el.dataset.v; try{ await navigator.clipboard.writeText(v); toast('已複製'); }catch{ openModal(`<p>請長按下面文字複製：</p><input type="text" value="${esc(v)}" onfocus="this.select()"><button class="btn block" style="margin-top:10px" data-a="closeModal">好</button>`); } break; }
     case 'saveName': { const n=val('sname'); if(!n) return; await S.api.setMember(S.gid,S.me.uid,{name:n}); toast('已儲存'); break; }
